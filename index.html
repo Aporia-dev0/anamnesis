@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ANAMNESIS</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>ANAMNESIS</h1>
+  <p class="motto">Du weißt mehr, als du erinnerst.</p>
+</header>
+<main>
+  <section id="auth" hidden>
+    <h2>Eintreten</h2>
+    <label>E-Mail <input id="email" type="email" autocomplete="email"></label>
+    <label>Passwort (mind. 8 Zeichen) <input id="password" type="password" autocomplete="current-password"></label>
+    <label>Benutzername (nur für neue Konten) <input id="username" maxlength="20"></label>
+    <button id="login">Anmelden</button>
+    <button id="register" class="ghost">Konto erstellen</button>
+  </section>
+
+  <section id="home" hidden>
+    <h2 id="greeting"></h2>
+    <p id="rank"></p>
+    <div id="unlock">
+      <label>Freischaltcode <input id="code" autocomplete="off"></label>
+      <button id="redeem">Freischalten</button>
+    </div>
+    <button id="logout" class="ghost">Abmelden</button>
+  </section>
+
+  <section id="control" hidden>
+    <h2>Kontrollraum</h2>
+    <p>Jeder Code gilt für genau eine Person.</p>
+    <button id="newcode">Code erzeugen</button>
+    <ul id="codes"></ul>
+  </section>
+
+  <p id="msg" role="status"></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

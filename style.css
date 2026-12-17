@@ -1,0 +1,24 @@
+:root{color-scheme:dark;--abyss:#03130e;--moss:#08251b;--emerald:#047857;--venom:#8cff1a;--mist:#d5eee0}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;padding:3rem 1.2rem;color:var(--mist);font:1rem/1.6 "Chakra Petch",sans-serif;
+  background:radial-gradient(circle at 50% -10%,#0b4a34 0,var(--abyss) 60%) fixed var(--abyss)}
+header,main{max-width:28rem;margin:0 auto}
+header{text-align:center;margin-bottom:2.5rem}
+h1{font:700 clamp(2.4rem,11vw,4.5rem)/1 "Cormorant Garamond",serif;letter-spacing:.08em;margin:0;
+  background:linear-gradient(90deg,#10b981,var(--venom));-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:remember 2.2s ease-out both}
+@keyframes remember{from{filter:blur(14px);opacity:0;letter-spacing:.35em}}
+.motto{font:500 1.35rem "Cormorant Garamond",serif;margin:.4rem 0 0}
+section{background:var(--moss);border:1px solid var(--emerald);border-radius:2px 24px;padding:1.5rem;margin-bottom:1.2rem}
+h2{margin-top:0;font:700 1.7rem "Cormorant Garamond",serif}
+label{display:block;margin-bottom:.8rem}
+input{display:block;width:100%;padding:.6rem;margin-top:.2rem;background:var(--abyss);color:var(--mist);border:1px solid var(--emerald);font:inherit}
+button{font:600 1rem "Chakra Petch",sans-serif;padding:.65rem 1.1rem;margin:.3rem .3rem 0 0;border:1px solid var(--venom);background:var(--venom);color:var(--abyss);cursor:pointer}
+button.ghost{background:transparent;color:var(--venom)}
+button:hover{box-shadow:0 0 18px #8cff1a88}
+:focus-visible{outline:2px solid var(--venom);outline-offset:3px}
+ul{padding:0;list-style:none}
+li{padding:.4rem 0;border-bottom:1px solid var(--emerald);user-select:all}
+#msg{text-align:center;color:var(--venom)}
+@media(prefers-reduced-motion:reduce){h1{animation:none}}

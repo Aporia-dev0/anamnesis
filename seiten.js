@@ -43,6 +43,7 @@ function applyRoute() {
   else if (a === "p") el = c === "skript" ? skript(b, d) : projekt();
   else if (a === "quiz") el = quizPage(b || "vier-ohren", c === "ergebnis");
   else if (a === "c") el = customPage(b);
+  else if (a === "archiv") el = b ? archivModul(b) : archivUebersicht();
   else if (a === "lab") el = ({ karteikasten, monitor, fallspiel, duell })[b]?.() || shell({ logo: "ideen", title: "Nicht gefunden" }, h("p", "muted", "Diese Seite gibt es nicht."));
   else if (a === "s") { const p = pageBySlug(b) || PAGES[0]; el = shell(p, h("p", "", "Diese Seite ist in Planung und kommt in einem der nächsten Schritte.")); }
   else el = shell({ logo: "ideen", title: "Nicht gefunden" }, h("p", "muted", "Diese Seite gibt es nicht."));

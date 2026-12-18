@@ -8,7 +8,7 @@ const PAGES = [
   { slug: "monitor", title: "Vitalzeichen-Monitor", logo: "puls", desc: "Werte beurteilen", route: "#/lab/monitor", group: "Ideenlabor" },
   { slug: "fall", title: "Fallspiel", logo: "fall", desc: "Entscheidungen treffen", route: "#/lab/fallspiel", group: "Ideenlabor" },
   { slug: "duell", title: "Fachbegriff-Duell", logo: "duell", desc: "Begriffe zuordnen", route: "#/lab/duell", group: "Ideenlabor" },
-  { slug: "archiv", title: "Archiv", logo: "archiv", desc: "Wissensdatenbank", route: "#/s/archiv", group: "Community", soon: true },
+  { slug: "archiv", title: "Archiv", logo: "archiv", desc: "Wissensdatenbank", route: "#/archiv", group: "Community" },
   { slug: "forum", title: "Forum", logo: "forum", desc: "Austausch", route: "#/s/forum", group: "Community", soon: true },
   { slug: "blog", title: "Blog", logo: "blog", desc: "Beiträge", route: "#/s/blog", group: "Community", soon: true },
   { slug: "trophaeen", title: "Trophäen", logo: "troph", desc: "Badges", route: "#/s/trophaeen", group: "Community", soon: true },

@@ -23,12 +23,12 @@ const head = (title, arr, i, repaint) => h("div", "bhead", h("b", "", title), h(
 
 let aTab = "codes";
 async function adminOpen() {
-  const tabs = [["codes", "Codes"], ["pages", "Seiten"], ["quiz", "Quizze"]];
+  const tabs = [["codes", "Codes"], ["pages", "Seiten"], ["quiz", "Quizze"], ["archiv", "Archiv"]];
   if (window.ME.role === "admin") tabs.push(["users", "Nutzer"]);
   document.getElementById("atabs").replaceChildren(...tabs.map(([k, t]) => btn(t, () => { aTab = k; adminOpen(); }, k === aTab ? "on" : "")));
   const box = document.getElementById("acontent");
   box.replaceChildren(h("p", "muted", "Lädt …"));
-  ({ codes: tabCodes, pages: tabPages, quiz: tabQuiz, users: tabUsers })[aTab](box);
+  ({ codes: tabCodes, pages: tabPages, quiz: tabQuiz, archiv: tabArchiv, users: tabUsers })[aTab](box);
 }
 
 async function tabCodes(box) {

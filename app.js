@@ -1,3 +1,8 @@
+const missing = ["PAGES", "applyRoute", "setAvatar"].filter(n => { try { return typeof eval(n) === "undefined"; } catch { return true; } });
+if (missing.length) {
+  document.getElementById("msg").textContent = "Es fehlen Dateien auf GitHub (inhalt.js, labor.js oder seiten.js). Bitte hochladen und neu laden.";
+  throw new Error("Fehlend: " + missing.join(", "));
+}
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
 const say = text => $("msg").textContent = text;

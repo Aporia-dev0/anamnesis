@@ -61,6 +61,6 @@ svg.l{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 ul{padding:0;list-style:none}li{padding:.4rem 0;border-bottom:1px solid var(--line);user-select:all;font-family:"Share Tech Mono",monospace;letter-spacing:.1em}
 #msg{text-align:center;color:var(--neon)}
 #layer{position:fixed;left:0;top:0;width:100%;height:400vh;pointer-events:none;z-index:2;will-change:transform}
-#layer svg{position:absolute;fill:none;stroke:var(--neon);stroke-width:1.3;opacity:.16;animation:drift 14s ease-in-out infinite alternate}
-@keyframes drift{to{translate:0 60px}}
-@media(prefers-reduced-motion:reduce){#layer svg{animation:none}.slide,.tile{transition:none}}
+@media(prefers-reduced-motion:reduce){#layer svg{animation:none!important}.slide,.tile{transition:none}}
+#layer svg{position:absolute;fill:none;stroke:var(--neon);stroke-width:1.3;animation:drift var(--t,30s) ease-in-out infinite alternate;transform:translate(0,0) rotate(var(--r0,0deg))}
+@keyframes drift{to{transform:translate(var(--dx,0),var(--dy,0)) rotate(var(--r1,0deg))}}

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ANAMNESIS</title>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -130,11 +130,10 @@
     <button id="esave">Speichern</button><button id="ecancel" class="ghost">Abbrechen</button>
   </dialog>
 
-  <section id="adminview" class="panel narrow" hidden>
+  <section id="adminview" class="panel" hidden>
     <h2 class="pt" id="admintitle"></h2>
-    <p class="muted">Jeder Code gilt für genau eine Person.</p>
-    <button id="newcode">Code erzeugen</button>
-    <ul id="codes"></ul>
+    <nav class="tabs" id="atabs"></nav>
+    <div id="acontent"></div>
   </section>
 
   <section id="pageview" hidden></section>
@@ -143,12 +142,16 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js?v=3"></script>
-<script src="effects.js?v=6"></script>
+<script src="icons.js?v=10"></script>
+<script src="effects.js?v=10"></script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="inhalt.js?v=6"></script>
-<script src="labor.js?v=6"></script>
-<script src="seiten.js?v=9"></script>
-<script src="app.js?v=8"></script>
+<script src="inhalt.js?v=10"></script>
+<script src="labor.js?v=10"></script>
+<script src="seiten.js?v=10"></script>
+<script src="quiz.js?v=10"></script>
+<script src="cms.js?v=10"></script>
+<script src="admin.js?v=10"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>

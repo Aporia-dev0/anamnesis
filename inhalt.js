@@ -27,14 +27,7 @@ const PROJEKT = {
   ],
   extra: ["Buchtipp: Friedemann Schulz von Thun, Miteinander reden 1: Störungen und Klärungen.", "Verwandtes Thema: Die Axiome von Paul Watzlawick."]
 };
-const QUIZ = [
-  { q: "Wer hat das Kommunikationsquadrat („4-Ohren-Modell“) entwickelt?", o: ["Paul Watzlawick", "Friedemann Schulz von Thun", "Paul Grice", "Carl Rogers"], a: 1, e: "Es stammt von Friedemann Schulz von Thun, dem Psychologen aus Hamburg." },
-  { q: "Welche vier Seiten hat eine Nachricht?", o: ["Sache, Selbstoffenbarung, Beziehung, Appell", "Inhalt, Form, Ton, Ziel", "Sender, Empfänger, Kanal, Code", "Wahrheit, Qualität, Relevanz, Klarheit"], a: 0, e: "Sachinhalt, Selbstoffenbarung, Beziehung und Appell. Die letzte Antwort sind die Maximen von Grice." },
-  { q: "Beifahrer sagt zum Fahrer: „Die Ampel ist grün.“ Welche Seite ist vermutlich gemeint?", o: ["Sachinhalt", "Selbstoffenbarung", "Beziehung", "Appell: „Fahr los!“"], a: 3, e: "Meist steckt dahinter der Appell, loszufahren. Der Sachinhalt (Ampel ist grün) ist nur die Verpackung." },
-  { q: "Welche Frage gehört zur Beziehungsseite?", o: ["Worüber informiere ich?", "Was gebe ich von mir preis?", "Was halte ich von dir und wie stehen wir zueinander?", "Wozu möchte ich dich veranlassen?"], a: 2, e: "Die Beziehungsseite zeigt, wie Sender und Empfänger zueinander stehen." },
-  { q: "Eine Bewohnerin sagt: „Hier zieht es.“ Was ist die Selbstoffenbarung?", o: ["Das Fenster ist offen.", "Mach bitte das Fenster zu.", "Mir ist kalt.", "Du lüftest zu viel."], a: 2, e: "„Mir ist kalt“ verrät etwas über die Sprecherin. Die zweite Antwort wäre der Appell, die letzte die Beziehung." },
-  { q: "Wann entstehen laut Modell oft Missverständnisse?", o: ["Wenn niemand spricht", "Wenn Sender und Empfänger unterschiedliche Seiten betonen", "Wenn Fachwörter benutzt werden", "Wenn man zu leise spricht"], a: 1, e: "Wer mit dem Sachohr sendet und der andere mit dem Beziehungsohr hört, redet aneinander vorbei." }
-];
+const LOGOS = ["quiz", "skripte", "archiv", "forum", "blog", "troph", "admin", "ideen", "puls", "karten", "duell", "fall"];
 const KARTEN = [
   ["Sachohr", "Worüber informiere ich? Daten, Fakten, Sachverhalte."],
   ["Selbstoffenbarungsohr", "Was gebe ich von mir preis? Gefühle, Bedürfnisse, Werte."],

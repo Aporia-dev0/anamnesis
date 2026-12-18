@@ -1,15 +1,5 @@
 // Avatare, Profil bearbeiten, Tabs, Mein Labor und Ideenlabor
 const SVGNS = "http://www.w3.org/2000/svg";
-const AV = {
-  schlange: "M12 40h16a8 8 0 000-16H20a6 6 0 010-12h18M36 8l4 4-4 4",
-  eule: "M10 12l7 5h14l7-5v22a14 14 0 01-28 0zM18 26m-3 0a3 3 0 106 0a3 3 0 10-6 0M30 26m-3 0a3 3 0 106 0a3 3 0 10-6 0M24 32l-2 4h4z",
-  herz: "M24 42S6 31 6 19a9 9 0 0118-4 9 9 0 0118 4c0 12-18 23-18 23z",
-  kapsel: "M10 28L28 10a8 8 0 0111 11L21 39a8 8 0 01-11-11zM19 19l11 11",
-  molekuel: "M14 14m-6 0a6 6 0 1012 0a6 6 0 10-12 0M36 18m-4 0a4 4 0 108 0a4 4 0 10-8 0M24 36m-6 0a6 6 0 1012 0a6 6 0 10-12 0M19 18l3 12M33 21l-6 11",
-  puls: "M4 26h10l5-14 8 26 5-12h12",
-  kreuz: "M18 6h12v12h12v12H30v12H18V30H6V18h12z",
-  stern: "M24 5l5.5 12 13 1.5-9.7 8.8 2.7 12.9L24 33l-11.5 7.2 2.7-12.9L5.5 18.5l13-1.5z"
-};
 function avatarSvg(key) {
   const s = document.createElementNS(SVGNS, "svg");
   s.setAttribute("viewBox", "0 0 48 48");

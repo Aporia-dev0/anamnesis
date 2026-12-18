@@ -1,6 +1,6 @@
-const missing = ["PAGES", "applyRoute", "setAvatar"].filter(n => { try { return typeof eval(n) === "undefined"; } catch { return true; } });
+const missing = ["PAGES", "applyRoute", "setAvatar", "AV", "quizPlay", "renderBlocks", "adminOpen"].filter(n => { try { return typeof eval(n) === "undefined"; } catch { return true; } });
 if (missing.length) {
-  document.getElementById("msg").textContent = "Es fehlen Dateien auf GitHub (inhalt.js, labor.js oder seiten.js). Bitte hochladen und neu laden.";
+  document.getElementById("msg").textContent = "Es fehlen Dateien auf GitHub (icons.js, inhalt.js, labor.js, seiten.js, quiz.js, cms.js oder admin.js). Bitte hochladen und neu laden.";
   throw new Error("Fehlend: " + missing.join(", "));
 }
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -34,9 +34,9 @@ function renderTiles() {
 }
 
 async function renderRecent() {
-  const { data } = await db.from("site_pages").select("slug, updated_at").order("updated_at", { ascending: false }).limit(5);
+  const { data } = await db.from("site_pages").select("slug, title, logo, updated_at").order("updated_at", { ascending: false }).limit(5);
   const rows = (data && data.length ? data : PAGES.slice(0, 5)).map(r => ({
-    page: PAGES.find(p => p.slug === r.slug) || PAGES[0], date: r.updated_at
+    page: PAGES.find(p => p.slug === r.slug) || (r.title ? { title: r.title, logo: LOGOS.includes(r.logo) ? r.logo : "ideen" } : PAGES[0]), date: r.updated_at
   }));
   $("slides").replaceChildren(...rows.map(({ page, date }) => {
     const d = document.createElement("div");
@@ -91,15 +91,6 @@ async function render() {
   renderRecent();
 }
 
-async function loadCodes() {
-  const { data, error } = await db.from("invite_codes").select("code").is("used_by", null);
-  if (error) return say(error.message);
-  $("codes").replaceChildren(...data.map(row => {
-    const li = document.createElement("li");
-    li.textContent = row.code;
-    return li;
-  }));
-}
 
 $("switch").onclick = () => {
   const toAdmin = $("userview").hidden === false;
@@ -108,7 +99,7 @@ $("switch").onclick = () => {
   $("switch").classList.toggle("admin", toAdmin);
   if (toAdmin) {
     $("admintitle").replaceChildren(svgEl("admin", "plogo"), "Kontrollraum");
-    loadCodes();
+    adminOpen();
   }
 };
 $("login").onclick = async () => {
@@ -127,11 +118,6 @@ $("redeem").onclick = async () => {
   const { data, error } = await db.rpc("redeem_code", { input: $("code").value.trim() });
   say(error ? error.message : data ? "Freigeschaltet." : "Dieser Code ist ungültig oder schon benutzt.");
   render();
-};
-$("newcode").onclick = async () => {
-  const { error } = await db.rpc("create_code");
-  say(error ? error.message : "Neuer Code erzeugt.");
-  loadCodes();
 };
 $("logintop").onclick = () => { location.hash = ""; render(); };
 $("logout").onclick = async () => { await db.auth.signOut(); say(""); render(); };

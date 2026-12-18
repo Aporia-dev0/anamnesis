@@ -12,6 +12,7 @@ const shapes = [
   { vb: "0 0 40 16", w: 48, d: "M6 2h28a4 4 0 010 12H6A4 4 0 016 2zM15 2v12M25 2v12M18 6h.1M22 10h.1", n: 3 },
   { vb: "0 0 32 32", w: 30, d: "M4 8a4 4 0 108 0 4 4 0 10-8 0M21 10a3 3 0 106 0 3 3 0 10-6 0M12 25a4 4 0 108 0 4 4 0 10-8 0M11 11l3 10M21 12l-3 9", n: 3 }
 ];
+["stethoskop","manschette","kanuele","spritze","thermometer","infusion","rollstuhl","lunge","kruecke","klingel","pillendose","haende"].forEach(k => shapes.push({ vb: "0 0 48 48", w: 38, d: AV[k], n: 2 }));
 const rnd = (a, b) => a + Math.random() * (b - a);
 const sign = () => Math.random() < 0.5 ? -1 : 1;
 const items = shapes.flatMap(s => Array(s.n).fill(s));

@@ -8,7 +8,8 @@ const PAGES = [
   { slug: "archiv", title: "Archiv", logo: "archiv", desc: "Wissensdatenbank" },
   { slug: "forum", title: "Forum", logo: "forum", desc: "Fragen und Austausch" },
   { slug: "blog", title: "Blog", logo: "blog", desc: "Beiträge von Mitschülern" },
-  { slug: "trophaeen", title: "Trophäen", logo: "troph", desc: "Badges und Rangliste" }
+  { slug: "trophaeen", title: "Trophäen", logo: "troph", desc: "Badges und Rangliste" },
+  { slug: "ideen", title: "Ideenlabor", logo: "ideen", desc: "Konzepte und Experimente" }
 ];
 const svgEl = (logo, cls) => {
   const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -84,10 +85,12 @@ async function render() {
   $("switch").hidden = true;
   $("switch").classList.remove("admin");
   if (!session) return;
-  const { data: me, error } = await db.from("profiles").select("username, role").eq("id", session.user.id).single();
+  const { data: me, error } = await db.from("profiles").select("username, role, avatar, motto").eq("id", session.user.id).single();
   if (error) return say("Profil konnte nicht geladen werden: " + error.message);
   $("name").textContent = me.username;
-  $("avatar").textContent = me.username[0].toUpperCase();
+  setAvatar($("avatar"), me.avatar, me.username);
+  $("motto").textContent = me.motto || "";
+  window.ME = { id: session.user.id, ...me };
   $("rank").textContent = RANK[me.role];
   $("since").textContent = new Date(session.user.created_at).toLocaleDateString("de-DE");
   $("unlock").hidden = me.role !== "neuling";

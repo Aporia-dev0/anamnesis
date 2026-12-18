@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ANAMNESIS</title>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -16,6 +16,7 @@
 <symbol id="l-blog" viewBox="0 0 48 48"><path d="M8 40l3-10L32 9l7 7-21 21z"/><path d="M28 13l7 7M8 40l10-3"/></symbol>
 <symbol id="l-troph" viewBox="0 0 48 48"><path d="M14 6h20v12a10 10 0 01-20 0zM14 10H7c0 8 3 11 8 12M34 10h7c0 8-3 11-8 12M24 28v8M16 42h16M18 36h12"/></symbol>
 <symbol id="l-admin" viewBox="0 0 48 48"><path d="M24 4l16 6v12c0 11-7 18-16 22C15 40 8 33 8 22V10z"/><path d="M17 24l5 5 9-10"/></symbol>
+<symbol id="l-ideen" viewBox="0 0 48 48"><path d="M18 6h12M20 6v14L8 40a3 3 0 002.6 4.5h26.8A3 3 0 0040 40L28 20V6M14 32h20"/></symbol>
 </defs></svg>
 <div id="layer" aria-hidden="true"></div>
 
@@ -40,9 +41,11 @@
 
   <div id="userview" class="dash" hidden>
     <aside class="panel me">
+      <button id="pencil" class="pencil" title="Profil bearbeiten" aria-label="Profil bearbeiten"><svg viewBox="0 0 48 48"><path d="M8 40l3-10L32 9l7 7-21 21zM28 13l7 7"/></svg></button>
       <div class="avatar" id="avatar"></div>
       <h2 id="name"></h2>
       <span class="pill" id="rank"></span>
+      <p class="muted" id="motto"></p>
       <dl>
         <div><dt>XP</dt><dd>0</dd></div>
         <div><dt>Quizze</dt><dd>0</dd></div>
@@ -55,23 +58,72 @@
     </aside>
 
     <div class="stage">
-      <div id="unlock" class="panel" hidden>
-        <h3>Noch nicht freigeschaltet</h3>
-        <p class="muted">Gib den Code ein, den du von Nico oder einem Moderator bekommen hast.</p>
-        <label>Freischaltcode <input id="code" autocomplete="off"></label>
-        <button id="redeem">Freischalten</button>
+      <nav class="tabs" id="tabs">
+        <button data-t="home" class="on">Dashboard</button>
+        <button data-t="labor">Mein Labor</button>
+        <button data-t="ideen">Ideenlabor</button>
+      </nav>
+      <div id="pane-home" class="pane">
+        <div id="unlock" class="panel" hidden>
+          <h3>Noch nicht freigeschaltet</h3>
+          <p class="muted">Gib den Code ein, den du von Nico oder einem Moderator bekommen hast.</p>
+          <label>Freischaltcode <input id="code" autocomplete="off"></label>
+          <button id="redeem">Freischalten</button>
+        </div>
+        <section class="panel recent">
+          <h3>Zuletzt geändert</h3>
+          <div id="slides"></div>
+          <div id="dots"></div>
+        </section>
+        <section>
+          <h3 class="sec">Stationsplan</h3>
+          <div class="tiles" id="tiles"></div>
+        </section>
       </div>
-      <section class="panel recent">
-        <h3>Zuletzt geändert</h3>
-        <div id="slides"></div>
-        <div id="dots"></div>
-      </section>
-      <section>
-        <h3 class="sec">Stationsplan</h3>
-        <div class="tiles" id="tiles"></div>
-      </section>
+
+      <div id="pane-labor" class="pane" hidden>
+        <section class="panel">
+          <h3>Notizblock</h3>
+          <textarea id="notes" maxlength="5000" placeholder="Nur für dich sichtbar …"></textarea>
+          <button id="savenotes">Speichern</button>
+          <span class="muted" id="notestate"></span>
+        </section>
+        <section class="panel">
+          <h3>Lernzeit</h3>
+          <div class="timer"><b id="clock">25:00</b>
+            <button id="tstart">Start</button><button id="treset" class="ghost">Zurück</button>
+            <button class="ghost mode" data-m="25">25</button><button class="ghost mode" data-m="5">Pause 5</button>
+          </div>
+        </section>
+        <section class="panel">
+          <h3>Vitalzeichen-Check</h3>
+          <p class="muted">Lernhilfe für Erwachsene, keine Diagnose.</p>
+          <div class="vitals">
+            <label>Puls <input id="v-p" type="number" inputmode="decimal"></label>
+            <label>RR syst. <input id="v-s" type="number" inputmode="decimal"></label>
+            <label>RR diast. <input id="v-d" type="number" inputmode="decimal"></label>
+            <label>Temp. °C <input id="v-t" type="number" step="0.1" inputmode="decimal"></label>
+            <label>Atmung <input id="v-a" type="number" inputmode="decimal"></label>
+            <label>SpO₂ % <input id="v-o" type="number" inputmode="decimal"></label>
+          </div>
+          <button id="vcheck">Prüfen</button>
+          <ul class="vout" id="vout"></ul>
+        </section>
+      </div>
+
+      <div id="pane-ideen" class="pane" hidden>
+        <p class="muted">Konzepte für ANAMNESIS. Alles hier ist noch Platzhalter. Sag mir, was zuerst gebaut werden soll.</p>
+        <div class="tiles" id="ideas"></div>
+      </div>
     </div>
   </div>
+
+  <dialog id="edit" class="panel">
+    <h3>Profil bearbeiten</h3>
+    <div class="avatars" id="avatars"></div>
+    <label>Motto (max. 60 Zeichen) <input id="e-motto" maxlength="60"></label>
+    <button id="esave">Speichern</button><button id="ecancel" class="ghost">Abbrechen</button>
+  </dialog>
 
   <section id="adminview" class="panel narrow" hidden>
     <h2 class="pt" id="admintitle"></h2>
@@ -84,7 +136,9 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js?v=3"></script>
-<script src="effects.js?v=4"></script>
-<script src="app.js?v=3"></script>
+<script src="effects.js?v=5"></script>
+
+<script src="labor.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

@@ -109,7 +109,7 @@ function karteikasten() {
 }
 
 const NORM = { p: [60, 100], s: [100, 129], d: [60, 84], t: [36, 37.4], a: [12, 20], o: [95, 100] };
-const LABEL = { p: "Puls", s: "RR syst.", d: "RR diast.", t: "Temp.", a: "Atmung", o: "SpO₂" };
+const LABEL = { p: "Puls", s: "RR", d: "RR", t: "Temp.", a: "Atmung", o: "SpO₂" };
 function monitor() {
   let round = 0, score = 0;
   const box = h("div");
@@ -119,11 +119,11 @@ function monitor() {
     for (const k in NORM) { const [lo, hi] = NORM[k]; v[k] = +(lo + Math.random() * (hi - lo)).toFixed(k === "t" ? 1 : 0); }
     if (Math.random() < 0.6) { const k = shuffle(Object.keys(NORM))[0], [lo, hi] = NORM[k]; v[k] = +(Math.random() < 0.5 ? lo - (hi - lo) * (0.2 + Math.random() * 0.4) : hi + (hi - lo) * (0.2 + Math.random() * 0.4)).toFixed(k === "t" ? 1 : 0); if (k === "o") v[k] = Math.min(v[k], 93); }
     const bad = Object.keys(NORM).filter(k => v[k] < NORM[k][0] || v[k] > NORM[k][1]);
-    const grid = h("div", "mon", ...Object.keys(NORM).map(k => h("div", "", h("small", "", LABEL[k]), h("b", "", String(v[k])))));
+    const grid = h("div", "mon", ...["p", "s", "t", "a", "o"].map(k => h("div", "", h("small", "", LABEL[k]), h("b", "", k === "s" ? v.s + "/" + v.d : String(v[k])))));
     const fb = h("div");
     const answer = auff => {
       const ok = auff === bad.length > 0; if (ok) score++;
-      fb.replaceChildren(h("p", "", (ok ? "Richtig. " : "Leider falsch. ") + (bad.length ? "Auffällig: " + bad.map(k => LABEL[k]).join(", ") + "." : "Alle Werte im Normbereich.")), btn("Weiter", () => { round++; next(); }));
+      fb.replaceChildren(h("p", "", (ok ? "Richtig. " : "Leider falsch. ") + (bad.length ? "Auffällig: " + [...new Set(bad.map(k => LABEL[k]))].join(", ") + "." : "Alle Werte im Normbereich.")), btn("Weiter", () => { round++; next(); }));
       ctl.hidden = true;
     };
     const ctl = h("div", "", btn("Unauffällig", () => answer(false)), btn("Auffällig", () => answer(true), "ghost"));

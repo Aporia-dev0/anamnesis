@@ -5,6 +5,14 @@ const btn = (text, fn, cls) => { const b = h("button", cls, text); b.onclick = f
 const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
 const pageBySlug = s => PAGES.find(p => p.slug === s);
 
+const staffView = () => !!window.ME && ["admin", "moderator"].includes(window.ME.role);
+function qrBlock(path) {
+  if (!staffView()) return [];
+  const qr = h("div", "qr");
+  setTimeout(() => { if (window.QRCode) new QRCode(qr, { text: location.origin + location.pathname + path, width: 170, height: 170 }); }, 0);
+  return [h("h3", "", "QR-Code für die Folie (nur für das Team sichtbar)"), qr, h("p", "muted", "Rechtsklick auf den QR-Code, Bild speichern, in PowerPoint einfügen.")];
+}
+
 function directory() {
   const wrap = h("div", "dir");
   for (const g of GROUPS) {
@@ -46,7 +54,6 @@ const shell = (page, ...kids) => { const s = h("section", "panel pagecard"); s.a
 function projekt() {
   const list = h("ol", "toc");
   PROJEKT.scripts.forEach(s => list.append(h("li", "", link("#/p/vier-ohren/skript/" + s.id, s.title))));
-  const qr = h("div", "qr");
   const el = shell({ logo: "forum", title: PROJEKT.title },
     h("p", "", PROJEKT.intro),
     link("#/quiz/vier-ohren", "Zum Quiz starten", "btn big"),
@@ -54,8 +61,7 @@ function projekt() {
     h("h3", "", "Zusatzinfos"), ...PROJEKT.extra.map(t => h("p", "muted", t)),
     h("h3", "", "Dazu passt"),
     h("p", "", link("#/lab/karteikasten", "Karteikasten", "inl"), " · ", link("#/lab/fallspiel", "Fallspiel", "inl")),
-    h("h3", "", "Link und QR-Code für die Folie"), qr, h("p", "muted", "Rechtsklick auf den QR-Code, Bild speichern, in PowerPoint einfügen."));
-  setTimeout(() => { if (window.QRCode) new QRCode(qr, { text: location.origin + location.pathname + "#/p/vier-ohren", width: 170, height: 170 }); }, 0);
+    ...qrBlock("#/p/vier-ohren"));
   return el;
 }
 
@@ -64,12 +70,12 @@ function skript(id) {
   const nav = h("div", "pn");
   if (i > 0) nav.append(link("#/p/vier-ohren/skript/" + PROJEKT.scripts[i - 1].id, "← " + PROJEKT.scripts[i - 1].title));
   if (i < PROJEKT.scripts.length - 1) nav.append(link("#/p/vier-ohren/skript/" + PROJEKT.scripts[i + 1].id, PROJEKT.scripts[i + 1].title + " →"));
-  return shell({ logo: "skripte", title: s.title }, ...s.text.map(t => h("p", "", t)), nav, link("#/p/vier-ohren", "Zur Inhaltsangabe", "inl"));
+  return shell({ logo: "skripte", title: s.title }, ...s.text.map(t => h("p", "", t)), nav, link("#/p/vier-ohren", "Zur Inhaltsangabe", "inl"), ...qrBlock("#/p/vier-ohren/skript/" + s.id));
 }
 
 function quiz() {
   const box = h("div"); let i = 0, score = 0;
-  const el = shell({ logo: "quiz", title: "Quiz: 4-Ohren-Modell" }, box);
+  const el = shell({ logo: "quiz", title: "Quiz: 4-Ohren-Modell" }, box, ...qrBlock("#/quiz/vier-ohren"));
   const ask = () => {
     if (i >= QUIZ.length) {
       return box.replaceChildren(h("h2", "", score + " von " + QUIZ.length + " richtig"),

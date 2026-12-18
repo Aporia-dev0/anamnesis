@@ -64,6 +64,10 @@ async function renderRecent() {
 async function render() {
   const { data: { session } } = await db.auth.getSession();
   $("logintop").hidden = true;
+  if (session) {
+    const { data: who } = await db.from("profiles").select("username, role, avatar, motto").eq("id", session.user.id).single();
+    window.ME = who ? { id: session.user.id, ...who } : null;
+  } else window.ME = null;
   if (applyRoute()) { $("logout").hidden = !session; $("switch").hidden = true; $("logintop").hidden = !!session; return; }
   $("auth").hidden = !!session;
   $("logout").hidden = !session;

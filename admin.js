@@ -23,8 +23,7 @@ const head = (title, arr, i, repaint) => h("div", "bhead", h("b", "", title), h(
 
 let aTab = "codes";
 async function adminOpen() {
-  const tabs = [["codes", "Codes"], ["pages", "Seiten"], ["quiz", "Quizze"], ["archiv", "Archiv"]];
-  if (window.ME.role === "admin") tabs.push(["users", "Nutzer"]);
+  const tabs = [["codes", "Codes"], ["users", "Nutzer"], ["pages", "Seiten"], ["quiz", "Quizze"], ["archiv", "Archiv"]];
   document.getElementById("atabs").replaceChildren(...tabs.map(([k, t]) => btn(t, () => { aTab = k; adminOpen(); }, k === aTab ? "on" : "")));
   const box = document.getElementById("acontent");
   box.replaceChildren(h("p", "muted", "Lädt …"));
@@ -36,7 +35,8 @@ async function tabCodes(box) {
   const load = async () => {
     const { data, error } = await db.from("invite_codes").select("code").is("used_by", null);
     if (error) return say(error.message);
-    list.replaceChildren(...data.map(r => h("li", "", r.code)));
+    list.replaceChildren(...data.map(r => h("li", "arow", h("span", "code", r.code),
+      btn("Löschen", async () => { const { error } = await db.rpc("delete_code", { p_code: r.code }); say(error ? error.message : "Code gelöscht."); load(); }, "ghost sm"))));
   };
   box.replaceChildren(btn("Code erzeugen", async () => { const { error } = await db.rpc("create_code"); say(error ? error.message : "Neuer Code erzeugt."); load(); }), list);
   load();
@@ -143,13 +143,85 @@ async function editQuiz(box, slug, isNew, newTitle) {
     }));
 }
 
-async function tabUsers(box) {
-  const { data, error } = await db.from("profiles").select("id, username, role, avatar").order("username");
-  if (error) return say(error.message);
-  box.replaceChildren(h("ul", "", ...data.map(p => {
-    const av = h("div", "mini"); setAvatar(av, p.avatar, p.username);
-    const s = select(Object.entries(RANK), p.role, async v => { const { error } = await db.rpc("set_role", { p_user: p.id, p_role: v }); say(error ? error.message : p.username + " ist jetzt " + RANK[v] + "."); });
-    s.disabled = p.id === ME.id;
-    return h("li", "arow", av, h("span", "", p.username), s);
-  })));
+const GROUP_ORDER = [["admin", "Admins"], ["moderator", "Moderatoren"], ["stammgast", "Stammgäste"], ["mitglied", "Mitschüler"], ["neuling", "Neulinge"], ["gesperrt", "Gesperrt"]];
+
+function dlg(title, body, onSave) {
+  const d = h("dialog", "panel");
+  d.append(h("h3", "", title), body, btn("Speichern", async () => { if ((await onSave()) !== false) d.close(); }), btn("Abbrechen", () => d.close(), "ghost"));
+  d.onclose = () => d.remove();
+  document.body.append(d);
+  d.showModal();
 }
+function avatarGrid(current, onPick) {
+  const grid = h("div", "avatars");
+  [null, ...Object.keys(AV)].forEach(k => {
+    const b = h("button", "ghost av" + (k === current ? " on" : ""));
+    b.title = k || "Standard";
+    if (k) b.append(avatarSvg(k)); else b.textContent = "Aa";
+    b.onclick = () => { onPick(k); [...grid.children].forEach(c => c.classList.toggle("on", c === b)); };
+    grid.append(b);
+  });
+  return grid;
+}
+
+async function tabUsers(box) {
+  const { data, error } = await db.from("profiles").select("id, username, role, avatar, xp, banned_until, created_at").order("username");
+  if (error) return say(error.message);
+  const admin = ME.role === "admin", st = { q: "", sort: "name", group: true };
+  const banned = p => p.banned_until && new Date(p.banned_until) > Date.now();
+  const key = p => banned(p) ? "gesperrt" : p.role;
+  const act = async (promise, ok) => { const { error } = await promise; say(error ? error.message : ok); tabUsers(box); };
+  const closeMenu = () => document.querySelectorAll(".umenu").forEach(m => m.remove());
+
+  const openMenu = (p, anchor) => {
+    closeMenu();
+    const team = p.role === "admin" || p.role === "moderator", self = p.id === ME.id;
+    const m = h("div", "umenu");
+    const item = (t, fn) => m.append(btn(t, () => { closeMenu(); fn(); }, "ghost sm"));
+    item("Name und Icon ändern", () => {
+      let name = p.username, av = p.avatar;
+      dlg("Name und Icon", h("div", "", field("Benutzername", input(name, v => name = v)), avatarGrid(av, k => av = k)),
+        async () => { const { error } = await db.rpc("admin_update_profile", { p_user: p.id, p_username: name, p_avatar: av || "" }); say(error ? error.message : "Profil geändert."); if (error) return false; tabUsers(box); });
+    });
+    if (!self && (admin || !team)) {
+      if (admin) {
+        item("Rolle ändern", () => { let r = p.role; dlg("Rolle von " + p.username, field("Rolle", select(Object.entries(RANK), r, v => r = v)),
+          async () => { const { error } = await db.rpc("set_role", { p_user: p.id, p_role: r }); say(error ? error.message : "Rolle geändert."); if (error) return false; tabUsers(box); }); });
+        item("XP bearbeiten", () => { let x = p.xp; dlg("XP von " + p.username, field("XP", input(x, v => x = v, "number")),
+          async () => { const { error } = await db.rpc("set_xp", { p_user: p.id, p_xp: Math.max(0, Math.round(+x || 0)) }); say(error ? error.message : "XP gespeichert."); if (error) return false; tabUsers(box); }); });
+      }
+      if (p.role !== "admin") {
+        [1, 7, 30].forEach(d => item(d + (d === 1 ? " Tag" : " Tage") + " sperren", () => act(db.rpc("ban_user", { p_user: p.id, p_days: d }), p.username + " ist gesperrt.")));
+        if (banned(p)) item("Sperre aufheben", () => act(db.rpc("ban_user", { p_user: p.id, p_days: 0 }), "Sperre aufgehoben."));
+      }
+      if (admin) item("Konto löschen", () => { if (confirm("Konto von " + p.username + " samt Antworten endgültig löschen?")) act(db.rpc("delete_user", { p_user: p.id }), "Konto gelöscht."); });
+    }
+    document.body.append(m);
+    const r = anchor.getBoundingClientRect();
+    m.style.top = Math.min(r.bottom + 4, innerHeight - m.offsetHeight - 8) + "px";
+    m.style.left = Math.max(8, r.right - m.offsetWidth) + "px";
+  };
+
+  const row = p => {
+    const av = h("div", "mini"); setAvatar(av, p.avatar, p.username);
+    const menu = btn("⋯", e => { e.stopPropagation(); openMenu(p, menu); }, "ghost sm");
+    return h("li", "arow urow", av, h("span", "", p.username, ...(banned(p) ? [h("small", "ban", " gesperrt bis " + new Date(p.banned_until).toLocaleDateString("de-DE"))] : [])),
+      h("small", "pill", RANK[p.role]), h("small", "muted", p.xp + " XP"), h("small", "muted", new Date(p.created_at).toLocaleDateString("de-DE")), menu);
+  };
+  const out = h("div");
+  const paint = () => {
+    const rows = data.filter(p => p.username.toLowerCase().includes(st.q.toLowerCase()));
+    const cmp = { name: (a, b) => a.username.localeCompare(b.username), neu: (a, b) => new Date(b.created_at) - new Date(a.created_at), alt: (a, b) => new Date(a.created_at) - new Date(b.created_at), xp: (a, b) => b.xp - a.xp }[st.sort];
+    rows.sort(cmp);
+    out.replaceChildren(...(st.group
+      ? GROUP_ORDER.flatMap(([k, label]) => { const g = rows.filter(p => key(p) === k); return g.length ? [h("h4", "grp", label + " · " + g.length), h("ul", "", ...g.map(row))] : []; })
+      : [h("ul", "", ...rows.map(row))]));
+  };
+  const chip = (t, n) => h("div", "chip", h("b", "", String(n)), t);
+  box.replaceChildren(h("div", "chips", chip("Gesamt", data.length), chip("Neulinge", data.filter(p => p.role === "neuling" && !banned(p)).length), chip("Gesperrt", data.filter(banned).length)),
+    h("div", "toolbar", input("", v => { st.q = v; paint(); }), select([["name", "Name A–Z"], ["neu", "Neueste zuerst"], ["alt", "Älteste zuerst"], ["xp", "Meiste XP"]], "name", v => { st.sort = v; paint(); }),
+      check("Nach Rolle gruppieren", true, v => { st.group = v; paint(); })), out);
+  box.querySelector(".toolbar input").placeholder = "Suchen …";
+  paint();
+}
+document.addEventListener("click", () => document.querySelectorAll(".umenu").forEach(m => m.remove()));

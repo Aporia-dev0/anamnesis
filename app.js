@@ -69,8 +69,8 @@ async function render() {
   const { data: { session } } = await db.auth.getSession();
   $("logintop").hidden = true;
   if (session) {
-    const { data: who } = await db.from("profiles").select("username, role, avatar, motto").eq("id", session.user.id).single();
-    window.ME = who ? { id: session.user.id, ...who } : null;
+    const { data: who } = await db.from("profiles").select("username, role, avatar, motto, xp, banned_until").eq("id", session.user.id).single();
+    window.ME = who ? { id: session.user.id, ...who, role: who.banned_until && new Date(who.banned_until) > Date.now() ? "neuling" : who.role } : null;
   } else window.ME = null;
   if (applyRoute()) { document.body.classList.add("sub"); $("logout").hidden = !session; $("switch").hidden = true; $("logintop").hidden = !!session; return; }
   document.body.classList.remove("sub");
@@ -81,16 +81,19 @@ async function render() {
   $("switch").hidden = true;
   $("switch").classList.remove("admin");
   if (!session) return;
-  const { data: me, error } = await db.from("profiles").select("username, role, avatar, motto").eq("id", session.user.id).single();
+  const { data: me, error } = await db.from("profiles").select("username, role, avatar, motto, xp, banned_until").eq("id", session.user.id).single();
   if (error) return say("Profil konnte nicht geladen werden: " + error.message);
   $("name").textContent = me.username;
   setAvatar($("avatar"), me.avatar, me.username);
   $("motto").textContent = me.motto || "";
-  window.ME = { id: session.user.id, ...me };
-  $("rank").textContent = RANK[me.role];
+  const banned = me.banned_until && new Date(me.banned_until) > Date.now();
+  window.ME = { id: session.user.id, ...me, role: banned ? "neuling" : me.role };
+  $("xp").textContent = me.xp ?? 0;
+  if (banned) say("Dein Konto ist gesperrt bis " + new Date(me.banned_until).toLocaleDateString("de-DE") + ".");
+  $("rank").textContent = banned ? "Gesperrt" : RANK[me.role];
   $("since").textContent = new Date(session.user.created_at).toLocaleDateString("de-DE");
-  $("unlock").hidden = me.role !== "neuling";
-  isStaff = me.role === "admin" || me.role === "moderator";
+  $("unlock").hidden = me.role !== "neuling" || banned;
+  isStaff = !banned && (me.role === "admin" || me.role === "moderator");
   $("switch").hidden = !isStaff;
   renderTiles();
   renderRecent();

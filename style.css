@@ -167,3 +167,8 @@ a.slide{color:inherit;text-decoration:none}
 .blade:hover .btxt small,.blade:focus-visible .btxt small{max-height:3rem;opacity:1}
 .slot{height:2.4rem;margin:.45rem 0;border:1px dashed #2d3236;border-radius:6px}
 .pagecard.wide{max-width:72rem}.rack-head b,.rack-head small{white-space:nowrap}
+.chips{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1rem}.chip{padding:.5rem .9rem;border:1px solid var(--line);border-radius:12px;background:#16191b;color:var(--muted);font-size:.85rem}.chip b{display:block;color:var(--neon);font:400 1.4rem "Share Tech Mono",monospace}
+.toolbar{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-bottom:.5rem}.toolbar input,.toolbar select{width:auto;margin:0;flex:1;min-width:9rem}.toolbar .chk{margin:0;white-space:nowrap}
+.urow .pill{margin-left:auto}.urow small{white-space:nowrap}.ban{color:#ff8a8a}.code{font-family:"Share Tech Mono",monospace;letter-spacing:.1em}
+.umenu{position:fixed;z-index:60;display:grid;gap:.2rem;padding:.4rem;min-width:13rem;background:#1b1e21;border:1px solid var(--neon);border-radius:12px;box-shadow:0 8px 30px #000a}.umenu button{margin:0;text-align:left;border-color:transparent}.umenu button:hover{border-color:var(--neon)}
+.toolbar .chk input{flex:none;min-width:0;margin:0 .5rem 0 0}

@@ -36,29 +36,33 @@ function renderTiles() {
 async function renderRecent() {
   const { data } = await db.from("site_pages").select("slug, title, logo, updated_at").order("updated_at", { ascending: false }).limit(5);
   const rows = (data && data.length ? data : PAGES.slice(0, 5)).map(r => ({
-    page: PAGES.find(p => p.slug === r.slug) || (r.title ? { title: r.title, logo: LOGOS.includes(r.logo) ? r.logo : "ideen" } : PAGES[0]), date: r.updated_at
+    page: PAGES.find(p => p.slug === r.slug) || { title: r.title, logo: LOGOS.includes(r.logo) ? r.logo : "ideen", route: "#/c/" + r.slug }, date: r.updated_at
   }));
   $("slides").replaceChildren(...rows.map(({ page, date }) => {
-    const d = document.createElement("div");
+    const d = document.createElement("a");
     d.className = "slide";
-    const bg = svgEl(page.logo, "bg");
+    d.href = page.route;
     const b = document.createElement("b");
     b.textContent = page.title;
     const s = document.createElement("small");
     s.textContent = date ? "geändert am " + new Date(date).toLocaleDateString("de-DE") : "in Planung";
-    d.append(bg, b, s);
+    d.append(svgEl(page.logo, "bg"), b, s);
     return d;
   }));
-  $("dots").replaceChildren(...rows.map(() => document.createElement("i")));
   let i = 0;
   const show = n => {
     i = n;
     [...$("slides").children].forEach((e, k) => e.classList.toggle("on", k === n));
     [...$("dots").children].forEach((e, k) => e.classList.toggle("on", k === n));
   };
-  clearInterval(timer);
+  const start = () => { clearInterval(timer); timer = setInterval(() => show((i + 1) % rows.length), 4500); };
+  $("dots").replaceChildren(...rows.map((_, k) => {
+    const dot = document.createElement("i");
+    dot.onclick = () => { show(k); start(); };
+    return dot;
+  }));
   show(0);
-  timer = setInterval(() => show((i + 1) % rows.length), 4500);
+  start();
 }
 
 async function render() {
@@ -68,7 +72,8 @@ async function render() {
     const { data: who } = await db.from("profiles").select("username, role, avatar, motto").eq("id", session.user.id).single();
     window.ME = who ? { id: session.user.id, ...who } : null;
   } else window.ME = null;
-  if (applyRoute()) { $("logout").hidden = !session; $("switch").hidden = true; $("logintop").hidden = !!session; return; }
+  if (applyRoute()) { document.body.classList.add("sub"); $("logout").hidden = !session; $("switch").hidden = true; $("logintop").hidden = !!session; return; }
+  document.body.classList.remove("sub");
   $("auth").hidden = !!session;
   $("logout").hidden = !session;
   $("userview").hidden = !session;
@@ -97,6 +102,7 @@ $("switch").onclick = () => {
   $("userview").hidden = toAdmin;
   $("adminview").hidden = !toAdmin;
   $("switch").classList.toggle("admin", toAdmin);
+  document.body.classList.toggle("sub", toAdmin);
   if (toAdmin) {
     $("admintitle").replaceChildren(svgEl("admin", "plogo"), "Kontrollraum");
     adminOpen();

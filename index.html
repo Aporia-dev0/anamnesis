@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ANAMNESIS</title>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -25,7 +25,7 @@
 <div id="layer" aria-hidden="true"></div>
 
 <header class="top">
-  <a class="word" href="#/">ANAMNESIS</a>
+  <a class="brand" href="#/"><img src="emblem.svg" alt="ANAMNESIS"><span class="word">ANAMNESIS</span></a>
   <nav>
     <button id="logintop" class="ghost" hidden>Anmelden</button>
     <button id="switch" class="switch" hidden><span>USER</span><i></i><span>ADMIN</span></button>
@@ -35,7 +35,7 @@
 
 <main>
   <section id="auth" class="panel narrow" hidden>
-    <h1 class="word big">ANAMNESIS</h1>
+    <img class="emblem" src="emblem.svg" alt=""><h1 class="word big">ANAMNESIS</h1>
     <p class="motto">Du weißt mehr, als du erinnerst.</p>
     <label>E-Mail <input id="email" type="email" autocomplete="email"></label>
     <label>Passwort (mind. 8 Zeichen) <input id="password" type="password" autocomplete="current-password"></label>
@@ -59,7 +59,6 @@
       <div class="bar"><i></i></div>
       <h3>Phiolen</h3>
       <div class="badges" id="badges"></div>
-      <p class="muted">Badges und XP schalten wir in Schritt 4 frei.</p>
     </aside>
 
     <div class="stage">
@@ -102,7 +101,6 @@
         </section>
         <section class="panel">
           <h3>Vitalzeichen-Check</h3>
-          <p class="muted">Lernhilfe für Erwachsene, keine Diagnose.</p>
           <div class="vitals">
             <label>Puls <input id="v-p" type="number" inputmode="decimal"></label>
             <label>RR syst. <input id="v-s" type="number" inputmode="decimal"></label>
@@ -117,7 +115,6 @@
       </div>
 
       <div id="pane-ideen" class="pane" hidden>
-        <p class="muted">Konzepte für ANAMNESIS. Alles hier ist noch Platzhalter. Sag mir, was zuerst gebaut werden soll.</p>
         <div class="tiles" id="ideas"></div>
       </div>
     </div>
@@ -125,6 +122,7 @@
 
   <dialog id="edit" class="panel">
     <h3>Profil bearbeiten</h3>
+    <div class="avatar" id="e-preview"></div>
     <div class="avatars" id="avatars"></div>
     <label>Motto (max. 60 Zeichen) <input id="e-motto" maxlength="60"></label>
     <button id="esave">Speichern</button><button id="ecancel" class="ghost">Abbrechen</button>
@@ -142,16 +140,16 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js?v=3"></script>
-<script src="icons.js?v=10"></script>
-<script src="effects.js?v=10"></script>
+<script src="icons.js?v=11"></script>
+<script src="effects.js?v=11"></script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="inhalt.js?v=10"></script>
-<script src="labor.js?v=10"></script>
-<script src="seiten.js?v=10"></script>
-<script src="quiz.js?v=10"></script>
-<script src="cms.js?v=10"></script>
-<script src="admin.js?v=10"></script>
-<script src="app.js?v=10"></script>
+<script src="inhalt.js?v=11"></script>
+<script src="labor.js?v=11"></script>
+<script src="seiten.js?v=11"></script>
+<script src="quiz.js?v=11"></script>
+<script src="cms.js?v=11"></script>
+<script src="admin.js?v=11"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

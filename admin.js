@@ -38,8 +38,7 @@ async function tabCodes(box) {
     if (error) return say(error.message);
     list.replaceChildren(...data.map(r => h("li", "", r.code)));
   };
-  box.replaceChildren(h("p", "muted", "Jeder Code gilt für genau eine Person."),
-    btn("Code erzeugen", async () => { const { error } = await db.rpc("create_code"); say(error ? error.message : "Neuer Code erzeugt."); load(); }), list);
+  box.replaceChildren(btn("Code erzeugen", async () => { const { error } = await db.rpc("create_code"); say(error ? error.message : "Neuer Code erzeugt."); load(); }), list);
   load();
 }
 
@@ -135,7 +134,7 @@ async function editQuiz(box, slug, isNew, newTitle) {
   };
   paint();
   box.replaceChildren(btn("← Alle Quizze", adminOpen, "ghost"), h("h3", "", slug), field("Titel", input(title, v => title = v)),
-    h("p", "muted", "Der Punkt links markiert die richtige Antwort."), list,
+    list,
     btn("+ Frage", () => { Q.push({ q: "", options: ["", "", "", ""], correct: 0, explanation: "" }); paint(); }, "ghost"),
     btn("Speichern", async () => {
       if (Q.some(x => !x.q.trim() || x.options.some(o => !o.trim()))) return say("Alle Fragen und Antworten müssen ausgefüllt sein.");

@@ -18,7 +18,6 @@ function quizPlay(slug) {
     if (i >= qs.length) {
       return box.replaceChildren(h("h2", "", score + " von " + qs.length + " richtig"),
         h("p", "muted", score === qs.length ? "Perfekt!" : score >= qs.length * 0.7 ? "Stark, fast alles gewusst." : "Schau noch einmal in die Skripte."),
-        h("p", "muted", "Nur die erste Antwort pro Frage zählt für die Auswertung."),
         btn("Nochmal üben", () => { i = 0; score = 0; ask(); }), link("#/quiz/" + slug + "/ergebnis", "Live-Ergebnisse", "btn ghost"));
     }
     const q = qs[i], fb = h("div", "fb"), opts = h("div", "opts");
@@ -36,8 +35,8 @@ function quizPlay(slug) {
   db.rpc("get_quiz", { p_slug: slug }).then(({ data: d, error }) => {
     if (error || !d) return box.replaceChildren(h("p", "", "Quiz nicht gefunden."));
     data = d;
-    const hint = window.ME ? "Angemeldet: Deine Antworten zählen fürs Ranking." : "Als Gast zählst du in der Auswertung mit, aber nicht im Ranking.";
-    box.before(h("h3", "", d.title), h("p", "muted", hint, ...(window.ME ? [] : [" ", link("#/", "Anmelden", "inl")])));
+    const hint = window.ME ? "" : "Als Gast zählst du in der Auswertung mit, aber nicht im Ranking.";
+    box.before(h("h3", "", d.title), ...(window.ME ? [] : [h("p", "muted", hint, " ", link("#/", "Anmelden", "inl"))]));
     ask();
   });
   return box;
@@ -56,7 +55,7 @@ function quizResults(slug) {
       return h("div", "rq", h("h4", "", q.q), ...q.options.map((o, k) => h("div", "bar-row" + (k === q.correct ? " right" : ""),
         h("span", "", o), h("div", "bar", Object.assign(h("i"), { style: "width:" + Math.round((q.counts[k] / total) * 100) + "%" })), h("b", "", String(q.counts[k])))));
     });
-    box.replaceChildren(h("h3", "", d.title), h("p", "muted", d.participants + " Teilnehmende · aktualisiert sich alle 3 Sekunden"),
+    box.replaceChildren(h("h3", "", d.title), h("p", "muted", d.participants + " Teilnehmende"),
       h("h3", "", "Ranking"), d.ranking.length ? rank : h("p", "muted", "Noch niemand angemeldet dabei."), h("h3", "", "Antworten"), ...qs);
   };
   const load = async () => {

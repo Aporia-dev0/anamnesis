@@ -10,7 +10,7 @@ function qrBlock(path) {
   if (!staffView()) return [];
   const qr = h("div", "qr");
   setTimeout(() => { if (window.QRCode) new QRCode(qr, { text: location.origin + location.pathname + path, width: 170, height: 170 }); }, 0);
-  return [h("h3", "", "QR-Code für die Folie (nur für das Team sichtbar)"), qr, h("p", "muted", "Rechtsklick auf den QR-Code, Bild speichern, in PowerPoint einfügen.")];
+  return [h("h3", "", "QR-Code"), qr];
 }
 
 function directory() {
@@ -38,8 +38,9 @@ function applyRoute() {
   for (const id of ["auth", "userview", "adminview"]) document.getElementById(id).hidden = true;
   const [a, b, c, d] = m[1].split("/");
   let el;
-  if (a === "verzeichnis") el = shell({ logo: "ideen", title: "Seitenverzeichnis" }, directory());
-  else if (a === "p") el = c === "skript" ? skript(d) : projekt();
+  if (a === "skripte") el = skripte();
+  else if (a === "verzeichnis") el = shell({ logo: "ideen", title: "Seitenverzeichnis" }, directory());
+  else if (a === "p") el = c === "skript" ? skript(b, d) : projekt();
   else if (a === "quiz") el = quizPage(b || "vier-ohren", c === "ergebnis");
   else if (a === "c") el = customPage(b);
   else if (a === "lab") el = ({ karteikasten, monitor, fallspiel, duell })[b]?.() || shell({ logo: "ideen", title: "Nicht gefunden" }, h("p", "muted", "Diese Seite gibt es nicht."));
@@ -69,12 +70,25 @@ function projekt() {
   return el;
 }
 
-function skript(id) {
-  const i = Math.max(0, PROJEKT.scripts.findIndex(s => s.id === id)), s = PROJEKT.scripts[i];
-  const nav = h("div", "pn");
-  if (i > 0) nav.append(link("#/p/vier-ohren/skript/" + PROJEKT.scripts[i - 1].id, "← " + PROJEKT.scripts[i - 1].title));
-  if (i < PROJEKT.scripts.length - 1) nav.append(link("#/p/vier-ohren/skript/" + PROJEKT.scripts[i + 1].id, PROJEKT.scripts[i + 1].title + " →"));
-  return shell({ logo: "skripte", title: s.title }, ...s.text.map(t => h("p", "", t)), nav, link("#/p/vier-ohren", "Zur Inhaltsangabe", "inl"), ...qrBlock("#/p/vier-ohren/skript/" + s.id));
+function skript(sid, id) {
+  const S = SKRIPTE.find(x => x.id === sid) || SKRIPTE[0], secs = S.sections;
+  const i = Math.max(0, secs.findIndex(x => x.id === id)), sec = secs[i], nav = h("div", "pn");
+  const to = x => "#/p/" + S.id + "/skript/" + x.id;
+  if (i > 0) nav.append(link(to(secs[i - 1]), "← " + secs[i - 1].title));
+  if (i < secs.length - 1) nav.append(link(to(secs[i + 1]), secs[i + 1].title + " →"));
+  return shell({ logo: "skripte", title: sec.title }, h("p", "muted", S.title), ...sec.text.map(t => h("p", "", t)), nav, link("#/skripte", "Alle Skripte", "inl"), ...qrBlock(to(sec)));
+}
+
+function skripte() {
+  const cab = h("div", "cabinet");
+  SKRIPTE.forEach((S, i) => {
+    const reg = h("div", "reg", h("div", "tab", S.title), h("div", "wrap", h("div", "", h("ol", "", ...S.sections.map(x => h("li", "", link("#/p/" + S.id + "/skript/" + x.id, x.title)))))));
+    reg.style.setProperty("--i", i % 4);
+    reg.tabIndex = 0;
+    reg.onclick = e => { if (!e.target.closest("a")) reg.classList.toggle("open"); };
+    cab.append(reg);
+  });
+  return shell({ logo: "skripte", title: "Skripte" }, cab);
 }
 
 function karteikasten() {
@@ -84,25 +98,31 @@ function karteikasten() {
     if (!q.length) return box.replaceChildren(h("p", "", "Alle Karten gewusst."), btn("Neu mischen", () => { q = shuffle(KARTEN.slice()); draw(); }));
     const card = h("div", "card", flip ? q[0][1] : q[0][0]);
     card.onclick = () => { flip = !flip; draw(); };
-    box.replaceChildren(h("p", "muted", q.length + " Karten übrig · antippen zum Umdrehen"), card,
+    box.replaceChildren(h("p", "muted", q.length + " Karten übrig"), card,
       btn("Gewusst", () => { q.shift(); flip = false; draw(); }), btn("Nochmal", () => { q.push(q.shift()); flip = false; draw(); }, "ghost"));
   };
   draw();
-  return shell({ logo: "karten", title: "Karteikasten" }, h("p", "muted", "Prototyp: Unbekannte Karten kommen später in der Runde wieder."), box);
+  return shell({ logo: "karten", title: "Karteikasten" }, box);
 }
 
 const NORM = { p: [60, 100], s: [100, 129], d: [60, 84], t: [36, 37.4], a: [12, 20], o: [95, 100] };
 const LABEL = { p: "Puls", s: "RR", d: "RR", t: "Temp.", a: "Atmung", o: "SpO₂" };
+const CASES = [
+  [72, 118, 76, 36.6, 14, 98], [88, 124, 80, 37.1, 18, 97], [64, 106, 66, 36.2, 13, 99], [95, 128, 82, 37.3, 20, 96],
+  [78, 110, 70, 36.8, 16, 95], [60, 102, 62, 36.4, 12, 98], [112, 122, 78, 36.9, 16, 97], [48, 118, 74, 36.5, 14, 98],
+  [76, 152, 96, 36.7, 15, 97], [70, 88, 54, 36.4, 14, 97], [82, 120, 78, 38.6, 18, 97], [104, 126, 80, 38.2, 22, 94],
+  [80, 118, 76, 35.4, 14, 98], [86, 121, 79, 36.9, 26, 93], [74, 125, 80, 36.8, 16, 89], [118, 92, 58, 37.9, 24, 92],
+  [92, 138, 88, 37.6, 19, 96], [66, 119, 77, 37.0, 10, 97]
+];
 function monitor() {
-  let round = 0, score = 0;
+  const draw5 = () => shuffle(CASES.slice()).slice(0, 5);
+  let round = 0, score = 0, pool = draw5();
   const box = h("div");
   const next = () => {
-    if (round >= 5) return box.replaceChildren(h("h2", "", score + " von 5 richtig"), btn("Nochmal", () => { round = 0; score = 0; next(); }));
-    const v = {};
-    for (const k in NORM) { const [lo, hi] = NORM[k]; v[k] = +(lo + Math.random() * (hi - lo)).toFixed(k === "t" ? 1 : 0); }
-    if (Math.random() < 0.6) { const k = shuffle(Object.keys(NORM))[0], [lo, hi] = NORM[k]; v[k] = +(Math.random() < 0.5 ? lo - (hi - lo) * (0.2 + Math.random() * 0.4) : hi + (hi - lo) * (0.2 + Math.random() * 0.4)).toFixed(k === "t" ? 1 : 0); if (k === "o") v[k] = Math.min(v[k], 93); }
+    if (round >= 5) return box.replaceChildren(h("h2", "", score + " von 5 richtig"), btn("Nochmal", () => { round = 0; score = 0; pool = draw5(); next(); }));
+    const [p, s, d, t, a, o] = pool[round], v = { p, s, d, t, a, o };
     const bad = Object.keys(NORM).filter(k => v[k] < NORM[k][0] || v[k] > NORM[k][1]);
-    const grid = h("div", "mon", ...["p", "s", "t", "a", "o"].map(k => h("div", "", h("small", "", LABEL[k]), h("b", "", k === "s" ? v.s + "/" + v.d : String(v[k])))));
+    const grid = h("div", "mon", ...["p", "s", "t", "a", "o"].map(k => h("div", "", h("small", "", LABEL[k]), h("b", "", k === "s" ? v.s + "/" + v.d : String(v[k]).replace(".", ",")))));
     const fb = h("div");
     const answer = auff => {
       const ok = auff === bad.length > 0; if (ok) score++;
@@ -113,7 +133,7 @@ function monitor() {
     box.replaceChildren(h("p", "muted", "Fall " + (round + 1) + " von 5"), grid, ctl, fb);
   };
   next();
-  return shell({ logo: "puls", title: "Retro-Monitor" }, h("p", "muted", "Prototyp: Erkenne, ob die Werte eines Erwachsenen auffällig sind. Lernhilfe, keine Diagnose."), box);
+  return shell({ logo: "puls", title: "Vitalzeichen-Monitor" }, h("p", "muted", "Erkenne, ob die Werte eines Erwachsenen auffällig sind."), box);
 }
 
 function fallspiel() {
@@ -123,7 +143,7 @@ function fallspiel() {
     box.replaceChildren(h("p", "", n.text), ...(n.end ? [btn("Nochmal spielen", () => go("start")), link("#/p/vier-ohren", "Zur Projektseite", "btn ghost")] : n.ch.map(([t, to]) => btn(t, () => go(to), "opt"))));
   };
   go("start");
-  return shell({ logo: "fall", title: "Fallspiel" }, h("p", "muted", "Prototyp: Entscheide dich und sieh die Folgen."), box);
+  return shell({ logo: "fall", title: "Fallspiel" }, box);
 }
 
 function duell() {
@@ -141,5 +161,5 @@ function duell() {
     }, "opt"); return b;
   }));
   info.textContent = "Fehler: 0";
-  return shell({ logo: "duell", title: "Fachbegriff-Duell" }, h("p", "muted", "Prototyp: Verbinde Fachwort und Bedeutung."), info, h("div", "duo", mk(L, "l"), mk(R, "r")));
+  return shell({ logo: "duell", title: "Fachbegriff-Duell" }, info, h("div", "duo", mk(L, "l"), mk(R, "r")));
 }

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640" fill="none">
+  <defs>
+    <linearGradient id="neon" x1="119" y1="103" x2="510" y2="534" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#28F4A4"/><stop offset=".52" stop-color="#51F778"/><stop offset="1" stop-color="#B7FF35"/>
+    </linearGradient>
+    <linearGradient id="brainFill" x1="193" y1="150" x2="448" y2="485" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#35F6A0" stop-opacity=".2"/><stop offset="1" stop-color="#81FF49" stop-opacity=".035"/>
+    </linearGradient>
+    <radialGradient id="core" cx="0" cy="0" r="1" gradientTransform="matrix(0 94 -94 0 320 320)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A7FF47" stop-opacity=".24"/><stop offset="1" stop-color="#A7FF47" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="aura" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="11" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <!-- Open circular recall path, with a forward-moving arrow -->
+  <g stroke="url(#neon)" stroke-linecap="round" stroke-linejoin="round" filter="url(#aura)">
+    <path d="M445 166a205 205 0 1 0 43 245" stroke-width="12" opacity=".8"/>
+    <path d="m444 108 8 61-61 8" stroke-width="13"/>
+    <path d="m488 411-1 67-62-22" stroke-width="13" opacity=".92"/>
+  </g>
+  <!-- Brain with recognizable hemispheres, lobes and lower cerebellum -->
+  <path d="M320 190c-14-26-42-42-71-38-33 4-56 31-55 63-31 1-55 26-55 57 0 18 8 34 22 45-18 20-20 51-3 74 13 18 34 26 55 22 8 28 33 46 62 43 19-2 34-12 45-27V190Z" fill="url(#brainFill)" stroke="url(#neon)" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M320 190c14-26 42-42 71-38 33 4 56 31 55 63 31 1 55 26 55 57 0 18-8 34-22 45 18 20 20 51 3 74-13 18-34 26-55 22-8 28-33 46-62 43-19-2-34-12-45-27V190Z" fill="url(#brainFill)" stroke="url(#neon)" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M320 176v255" stroke="url(#neon)" stroke-width="7" stroke-linecap="round" opacity=".8"/>
+  <!-- Clear cortical folds, deliberately varied on both sides -->
+  <g stroke="url(#neon)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M210 230c19-20 52-14 60 11 7 22-8 43-30 47-18 3-29 17-28 33m-6 28c21-15 49-7 55 17 4 17-4 32-19 41m31-175c-1 14 5 25 16 32m-16 51c18-11 38-3 43 16m-17 42c-3 17 5 30 21 38"/>
+    <path d="M430 230c-19-20-52-14-60 11-7 22 8 43 30 47 18 3 29 17 28 33m6 28c-21-15-49-7-55 17-4 17 4 32 19 41m-31-175c1 14-5 25-16 32m16 51c-18-11-38-3-43 16m17 42c3 17-5 30-21 38"/>
+  </g>
+  <!-- Cerebellum: recognizable fine, layered folds -->
+  <path d="M283 433c-22-9-33 3-34 17-1 14 10 23 25 23m18-38c-16 9-17 25-5 34m38-36c22-9 33 3 34 17 1 14-10 23-25 23m-18-38c16 9 17 25 5 34" stroke="url(#neon)" stroke-width="7" stroke-linecap="round"/>
+  <!-- A fresh knowledge spark enters the brain; bright core suggests new learning -->
+  <circle cx="320" cy="318" r="91" fill="url(#core)"/>
+  <g stroke="url(#neon)" stroke-linecap="round" stroke-linejoin="round" filter="url(#aura)">
+    <path d="M514 235h-87l-31 31-31 31-45 21" stroke-width="8" opacity=".9"/>
+    <path d="m353 299-39 19 39 19" stroke-width="8"/>
+    <path d="M500 208v23m-11-11h23" stroke-width="6"/>
+  </g>
+  <circle cx="320" cy="318" r="7" fill="#C5FF62" filter="url(#aura)"/>
+</svg>

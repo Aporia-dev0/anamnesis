@@ -27,17 +27,20 @@ document.getElementById("tabs").onclick = e => {
 let chosen = null;
 document.getElementById("pencil").onclick = () => {
   if (window.ME.role === "neuling") return say("Profil bearbeiten geht erst nach der Freischaltung.");
-  chosen = window.ME.avatar;
+  chosen = window.ME.avatar || null;
   document.getElementById("e-motto").value = window.ME.motto || "";
   const box = document.getElementById("avatars");
-  box.replaceChildren(...Object.keys(AV).map(k => {
+  const pv = document.getElementById("e-preview");
+  const show = () => setAvatar(pv, chosen, window.ME.username);
+  box.replaceChildren(...[null, ...Object.keys(AV)].map(k => {
     const b = document.createElement("button");
     b.className = "ghost av" + (k === chosen ? " on" : "");
-    b.title = k;
-    b.append(avatarSvg(k));
-    b.onclick = () => { chosen = k; [...box.children].forEach(c => c.classList.toggle("on", c === b)); };
+    b.title = k || "Standard";
+    if (k) b.append(avatarSvg(k)); else b.textContent = window.ME.username[0].toUpperCase();
+    b.onclick = () => { chosen = k; [...box.children].forEach(c => c.classList.toggle("on", c === b)); show(); };
     return b;
   }));
+  show();
   document.getElementById("edit").showModal();
 };
 document.getElementById("ecancel").onclick = () => document.getElementById("edit").close();
@@ -102,7 +105,7 @@ const IDEAS = [
   ["troph", "Dienst-Rangliste", "Wöchentliche Liga mit Streaks, damit regelmäßiges Üben Spaß macht."],
   ["ideen", "Stille Frage", "Anonyme Fragen an die Referentin, live auf dem Beamer."],
   ["blog", "Karteikasten", "Falsch beantwortete Fragen kommen nach wenigen Tagen automatisch wieder."],
-  ["quiz", "Retro-Monitor", "Ein Patientenmonitor zeigt Werte, du erkennst Auffälliges und handelst."]
+  ["quiz", "Vitalzeichen-Monitor", "Ein Patientenmonitor zeigt Werte, du erkennst Auffälliges und handelst."]
 ];
 addEventListener("DOMContentLoaded", () => document.getElementById("ideas").replaceChildren(...IDEAS.map(([logo, title, text]) => {
   const a = document.createElement("div");

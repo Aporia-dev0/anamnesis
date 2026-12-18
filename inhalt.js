@@ -3,11 +3,11 @@ const GROUPS = ["Aktuelles Projekt", "Ideenlabor", "Community"];
 const PAGES = [
   { slug: "projekt", title: "4-Ohren-Modell", logo: "forum", desc: "Projektseite mit Inhalt", route: "#/p/vier-ohren", group: "Aktuelles Projekt" },
   { slug: "quiz", title: "Live-Quiz", logo: "quiz", desc: "Teste dein Wissen", route: "#/quiz/vier-ohren", group: "Aktuelles Projekt" },
-  { slug: "skripte", title: "Skripte", logo: "skripte", desc: "Zusatzwissen", route: "#/p/vier-ohren/skript/sender", group: "Aktuelles Projekt" },
-  { slug: "karten", title: "Karteikasten", logo: "karten", desc: "Prototyp", route: "#/lab/karteikasten", group: "Ideenlabor" },
-  { slug: "monitor", title: "Retro-Monitor", logo: "puls", desc: "Prototyp", route: "#/lab/monitor", group: "Ideenlabor" },
-  { slug: "fall", title: "Fallspiel", logo: "fall", desc: "Prototyp", route: "#/lab/fallspiel", group: "Ideenlabor" },
-  { slug: "duell", title: "Fachbegriff-Duell", logo: "duell", desc: "Prototyp", route: "#/lab/duell", group: "Ideenlabor" },
+  { slug: "skripte", title: "Skripte", logo: "skripte", desc: "Zusatzwissen", route: "#/skripte", group: "Aktuelles Projekt" },
+  { slug: "karten", title: "Karteikasten", logo: "karten", desc: "Karten aufdecken", route: "#/lab/karteikasten", group: "Ideenlabor" },
+  { slug: "monitor", title: "Vitalzeichen-Monitor", logo: "puls", desc: "Werte beurteilen", route: "#/lab/monitor", group: "Ideenlabor" },
+  { slug: "fall", title: "Fallspiel", logo: "fall", desc: "Entscheidungen treffen", route: "#/lab/fallspiel", group: "Ideenlabor" },
+  { slug: "duell", title: "Fachbegriff-Duell", logo: "duell", desc: "Begriffe zuordnen", route: "#/lab/duell", group: "Ideenlabor" },
   { slug: "archiv", title: "Archiv", logo: "archiv", desc: "Wissensdatenbank", route: "#/s/archiv", group: "Community", soon: true },
   { slug: "forum", title: "Forum", logo: "forum", desc: "Austausch", route: "#/s/forum", group: "Community", soon: true },
   { slug: "blog", title: "Blog", logo: "blog", desc: "Beiträge", route: "#/s/blog", group: "Community", soon: true },
@@ -16,7 +16,7 @@ const PAGES = [
 ];
 const PROJEKT = {
   title: "Das 4-Ohren-Modell",
-  intro: "Jede Nachricht hat vier Seiten. Wie sie ankommt, hängt davon ab, mit welchem Ohr wir hören. Hier findest du die Inhalte zum Vortrag, Skripte zum Nachlesen und das Quiz zum Testen. Die Texte sind ein Entwurf und sollten mit dem Unterrichtsmaterial abgeglichen werden.",
+  intro: "Jede Nachricht hat vier Seiten. Wie sie ankommt, hängt davon ab, mit welchem Ohr wir hören. Hier findest du die Inhalte zum Vortrag, Skripte zum Nachlesen und das Quiz zum Testen.",
   scripts: [
     { id: "sender", title: "Das Nachrichtenquadrat", text: ["Friedemann Schulz von Thun beschreibt, dass jede Äußerung vier Botschaften gleichzeitig enthält: Sachinhalt, Selbstoffenbarung, Beziehung und Appell.", "Der Sender spricht mit vier Schnäbeln, der Empfänger hört mit vier Ohren. Missverständnisse entstehen, wenn beide unterschiedliche Seiten betonen."] },
     { id: "sach", title: "Sachinhalt", text: ["Worüber informiere ich? Es geht um Daten, Fakten und Sachverhalte.", "Beispiel: Ein Bewohner sagt: „Der Kaffee ist kalt.“ Sachlich heißt das: Die Temperatur des Kaffees ist niedrig."] },
@@ -51,3 +51,17 @@ const FALL = {
   gut: { end: true, text: "Herr Weber trinkt schweigend. Du hast sachlich und appellbezogen geholfen, die Selbstoffenbarung (Wie geht es ihm?) blieb unbeachtet." },
   offen: { end: true, text: "Herr Weber seufzt: „Meine Tochter hat gestern nicht angerufen.“ Mit dem Selbstoffenbarungsohr hast du das eigentliche Anliegen erreicht. Der Kaffee war nur der Anlass." }
 };
+const SKRIPTE = [
+  { id: "vier-ohren", title: "Das 4-Ohren-Modell", sections: PROJEKT.scripts },
+  { id: "axiome", title: "Die Axiome nach Watzlawick", sections: [
+    { id: "a1", title: "1. Man kann nicht nicht kommunizieren", text: ["Jedes Verhalten ist Kommunikation, auch Schweigen oder Wegschauen. Es gibt kein Nicht-Verhalten."] },
+    { id: "a2", title: "2. Inhalts- und Beziehungsaspekt", text: ["Jede Mitteilung hat einen Inhalts- und einen Beziehungsaspekt. Der Beziehungsaspekt bestimmt, wie der Inhalt verstanden wird."] },
+    { id: "a3", title: "3. Interpunktion von Ereignisfolgen", text: ["Die Beteiligten gliedern den Ablauf unterschiedlich in Ursache und Wirkung. Daraus entstehen Streitigkeiten über die Frage, wer angefangen hat."] },
+    { id: "a4", title: "4. Digitale und analoge Kommunikation", text: ["Menschen kommunizieren digital (Sprache) und analog (Mimik, Gestik, Tonfall). Beides muss zueinander passen."] },
+    { id: "a5", title: "5. Symmetrisch und komplementär", text: ["Beziehungen beruhen auf Gleichheit (symmetrisch) oder Unterschiedlichkeit (komplementär), zum Beispiel Pflegekraft und Bewohner."] }] },
+  { id: "vitalzeichen", title: "Vitalzeichen", sections: [
+    { id: "puls", title: "Puls", text: ["Beim gesunden Erwachsenen liegt die Pulsfrequenz in Ruhe bei etwa 60 bis 100 Schlägen pro Minute. Darunter spricht man von Bradykardie, darüber von Tachykardie."] },
+    { id: "rr", title: "Blutdruck", text: ["Normal sind Werte unter 130/85 mmHg, ab 140/90 mmHg spricht man von Bluthochdruck. Zu niedrig ist ein Wert unter etwa 100/60 mmHg."] },
+    { id: "temp", title: "Temperatur", text: ["Normal sind etwa 36,0 bis 37,4 °C. Von 37,5 bis 38,0 °C spricht man von subfebriler Temperatur, darüber von Fieber, ab etwa 39 °C von hohem Fieber."] },
+    { id: "atmung", title: "Atmung und Sauerstoffsättigung", text: ["Die Atemfrequenz des Erwachsenen liegt in Ruhe bei etwa 12 bis 20 Atemzügen pro Minute, die Sauerstoffsättigung (SpO₂) bei mindestens 95 %."] }] }
+];

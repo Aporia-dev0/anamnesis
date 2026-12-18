@@ -129,3 +129,23 @@ button.sm{padding:.3rem .7rem;font-size:.85rem}
 .bar-row .bar{height:12px;margin:0}.bar-row .bar i{display:block;height:100%;border-radius:9px;background:#3a4a42;transition:width 1s}
 .bar-row.right .bar i{background:linear-gradient(90deg,#10b981,var(--neon))}.bar-row.right span{color:var(--neon)}
 #atabs{margin-top:1rem}
+
+.brand{display:flex;align-items:center;gap:.6rem;text-decoration:none}.brand img{height:2.6rem;filter:drop-shadow(0 0 8px #39ff8855)}
+body.sub .brand .word{display:none}
+.emblem{display:block;width:96px;margin:0 auto .4rem}
+.avatars{grid-template-columns:repeat(7,1fr);max-height:none;overflow:visible;gap:.35rem}
+.av{padding:.35rem;border-radius:12px;font:800 1.1rem Outfit}
+#e-preview{width:72px;height:72px;font-size:1.8rem;margin:0 auto .8rem}
+dialog{max-width:28rem}
+a.slide{color:inherit;text-decoration:none}
+#dots i{width:12px;height:12px;cursor:pointer}
+.cabinet{display:grid;gap:.5rem;padding:.8rem;border:1px solid var(--line);border-radius:16px;background:#101214}
+.reg{margin-left:calc(var(--i) * 1.6rem);transition:transform .45s cubic-bezier(.2,.9,.3,1.25);outline:none}
+.reg .tab{position:relative;padding:.8rem 1rem .8rem 1.4rem;font:600 1.05rem Outfit;background:linear-gradient(90deg,#1d3a2b,var(--panel));border:1px solid var(--line);border-radius:12px;transition:border-color .4s,box-shadow .4s}
+.reg .tab::before{content:"";position:absolute;left:0;top:25%;height:50%;width:5px;border-radius:0 4px 4px 0;background:var(--neon);box-shadow:0 0 10px var(--neon)}
+.reg .wrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s ease}
+.reg .wrap>div{overflow:hidden}.reg ol{margin:0;padding:.7rem 1.2rem .4rem 2.6rem}.reg li{border:0;padding:.15rem 0;font-family:Outfit;letter-spacing:0;user-select:auto}.reg li a{color:var(--neon);text-decoration:none}.reg li a:hover{text-decoration:underline}
+.reg:hover,.reg:focus-within,.reg.open{transform:translateY(-6px)}
+.reg:hover .tab,.reg:focus-within .tab,.reg.open .tab{border-color:var(--neon);box-shadow:0 0 18px #39ff8833}
+.reg:hover .wrap,.reg:focus-within .wrap,.reg.open .wrap{grid-template-rows:1fr}
+.avatars{grid-template-columns:repeat(7,minmax(0,1fr))}.av{min-width:0;width:100%}

@@ -2,15 +2,6 @@ const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
 const say = text => $("msg").textContent = text;
 const RANK = { neuling: "Neuling", mitglied: "Mitschüler", stammgast: "Stammgast", moderator: "Moderator", admin: "Admin" };
-const PAGES = [
-  { slug: "quiz", title: "Live-Quiz", logo: "quiz", desc: "Mitmachen per QR-Code" },
-  { slug: "skripte", title: "Skripte", logo: "skripte", desc: "Zusatzwissen zu Vorträgen" },
-  { slug: "archiv", title: "Archiv", logo: "archiv", desc: "Wissensdatenbank" },
-  { slug: "forum", title: "Forum", logo: "forum", desc: "Fragen und Austausch" },
-  { slug: "blog", title: "Blog", logo: "blog", desc: "Beiträge von Mitschülern" },
-  { slug: "trophaeen", title: "Trophäen", logo: "troph", desc: "Badges und Rangliste" },
-  { slug: "ideen", title: "Ideenlabor", logo: "ideen", desc: "Konzepte und Experimente" }
-];
 const svgEl = (logo, cls) => {
   const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   s.setAttribute("class", cls);
@@ -28,18 +19,7 @@ const pageTitle = (p, tag = "h2") => {
 let timer, isStaff = false;
 
 function renderTiles() {
-  $("tiles").replaceChildren(...PAGES.map(p => {
-    const a = document.createElement("a");
-    a.className = "tile";
-    a.href = "#" + p.slug;
-    const soon = document.createElement("span");
-    soon.className = "soon";
-    soon.textContent = "BALD";
-    const d = document.createElement("p");
-    d.textContent = p.desc;
-    a.append(soon, pageTitle(p, "div"), d);
-    return a;
-  }));
+  $("tiles").replaceChildren(directory());
   $("badges").replaceChildren(...["quiz", "troph", "forum", "blog", "archiv", "skripte"].map(l => {
     const b = document.createElement("div");
     b.className = "badge";
@@ -78,6 +58,8 @@ async function renderRecent() {
 
 async function render() {
   const { data: { session } } = await db.auth.getSession();
+  $("logintop").hidden = true;
+  if (applyRoute()) { $("logout").hidden = !session; $("switch").hidden = true; $("logintop").hidden = !!session; return; }
   $("auth").hidden = !!session;
   $("logout").hidden = !session;
   $("userview").hidden = !session;
@@ -142,5 +124,6 @@ $("newcode").onclick = async () => {
   say(error ? error.message : "Neuer Code erzeugt.");
   loadCodes();
 };
+$("logintop").onclick = () => { location.hash = ""; render(); };
 $("logout").onclick = async () => { await db.auth.signOut(); say(""); render(); };
 render();

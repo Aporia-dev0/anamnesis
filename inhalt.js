@@ -4,7 +4,7 @@ const PAGES = [
   { slug: "projekt", title: "4-Ohren-Modell", logo: "forum", desc: "Projektseite mit Inhalt", route: "#/p/vier-ohren", group: "Aktuelles Projekt" },
   { slug: "quiz", title: "Live-Quiz", logo: "quiz", desc: "Teste dein Wissen", route: "#/quiz/vier-ohren", group: "Aktuelles Projekt", quiz: "vier-ohren" },
   { slug: "skripte", title: "Skripte", logo: "skripte", desc: "Zusatzwissen", route: "#/skripte", group: "Aktuelles Projekt" },
-  { slug: "karten", title: "Karteikasten", logo: "karten", desc: "Karten aufdecken", route: "#/lab/karteikasten", group: "Ideenlabor" },
+  { slug: "karten", title: "Karteikasten", logo: "karten", desc: "Decks sammeln", route: "#/lab/karteikasten", group: "Ideenlabor" },
   { slug: "monitor", title: "Vitalzeichen-Monitor", logo: "puls", desc: "Werte beurteilen", route: "#/lab/monitor", group: "Ideenlabor" },
   { slug: "fall", title: "Fallspiel", logo: "fall", desc: "Entscheidungen treffen", route: "#/lab/fallspiel", group: "Ideenlabor" },
   { slug: "duell", title: "Fachbegriff-Duell", logo: "duell", desc: "Begriffe zuordnen", route: "#/lab/duell", group: "Ideenlabor" },
@@ -28,16 +28,6 @@ const PROJEKT = {
   extra: ["Buchtipp: Friedemann Schulz von Thun, Miteinander reden 1: Störungen und Klärungen.", "Verwandtes Thema: Die Axiome von Paul Watzlawick."]
 };
 const LOGOS = ["quiz", "skripte", "archiv", "forum", "blog", "troph", "admin", "ideen", "puls", "karten", "duell", "fall"];
-const KARTEN = [
-  ["Sachohr", "Worüber informiere ich? Daten, Fakten, Sachverhalte."],
-  ["Selbstoffenbarungsohr", "Was gebe ich von mir preis? Gefühle, Bedürfnisse, Werte."],
-  ["Beziehungsohr", "Was halte ich von dir? Wie stehen wir zueinander?"],
-  ["Appellohr", "Wozu möchte ich dich veranlassen?"],
-  ["Wer entwickelte das Modell?", "Friedemann Schulz von Thun."],
-  ["„Hier zieht es.“ Appell?", "„Mach bitte das Fenster zu.“"],
-  ["Was bedeutet „viersch­näbelig“?", "Der Sender sendet auf allen vier Seiten gleichzeitig."],
-  ["Wie kann ich Missverständnisse verringern?", "Nachfragen und bewusst auf allen vier Ohren hören."]
-];
 const DUELL = [
   ["Dekubitus", "Druckgeschwür"], ["Tachykardie", "zu schneller Puls"], ["Hypotonie", "zu niedriger Blutdruck"],
   ["Dyspnoe", "Atemnot"], ["Obstipation", "Verstopfung"], ["Diarrhö", "Durchfall"],

@@ -47,7 +47,7 @@ function applyRoute() {
   else if (a === "c") el = customPage(b);
   else if (a === "u") el = profilPage(b);
   else if (a === "archiv") el = b ? archivModul(b) : archivUebersicht();
-  else if (a === "lab") el = ({ karteikasten, monitor, fallspiel, duell })[b]?.() || shell({ logo: "ideen", title: "Nicht gefunden" }, h("p", "muted", "Diese Seite gibt es nicht."));
+  else if (a === "lab") el = ({ karteikasten, monitor, fallspiel, duell })[b]?.(c) || shell({ logo: "ideen", title: "Nicht gefunden" }, h("p", "muted", "Diese Seite gibt es nicht."));
   else if (a === "s") { const p = pageBySlug(b) || PAGES[0]; el = shell(p, h("p", "", "Diese Seite ist in Planung und kommt in einem der nächsten Schritte.")); }
   else el = shell({ logo: "ideen", title: "Nicht gefunden" }, h("p", "muted", "Diese Seite gibt es nicht."));
   const nav = h("div", "crumbs", link("#/", "← Dashboard"), " · ", link("#/verzeichnis", "Seitenverzeichnis"));
@@ -93,20 +93,6 @@ function skripte() {
     cab.append(reg);
   });
   return shell({ logo: "skripte", title: "Skripte" }, cab);
-}
-
-function karteikasten() {
-  let q = shuffle(KARTEN.slice()), flip = false;
-  const box = h("div");
-  const draw = () => {
-    if (!q.length) return box.replaceChildren(h("p", "", "Alle Karten gewusst."), btn("Neu mischen", () => { q = shuffle(KARTEN.slice()); draw(); }));
-    const card = h("div", "card", flip ? q[0][1] : q[0][0]);
-    card.onclick = () => { flip = !flip; draw(); };
-    box.replaceChildren(h("p", "muted", q.length + " Karten übrig"), card,
-      btn("Gewusst", () => { q.shift(); flip = false; draw(); }), btn("Nochmal", () => { q.push(q.shift()); flip = false; draw(); }, "ghost"));
-  };
-  draw();
-  return shell({ logo: "karten", title: "Karteikasten" }, box);
 }
 
 const NORM = { p: [60, 100], s: [100, 129], d: [60, 84], t: [36, 37.4], a: [12, 20], o: [95, 100] };

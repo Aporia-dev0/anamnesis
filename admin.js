@@ -23,11 +23,11 @@ const head = (title, arr, i, repaint) => h("div", "bhead", h("b", "", title), h(
 
 let aTab = "codes";
 async function adminOpen() {
-  const tabs = [["codes", "Codes"], ["users", "Nutzer"], ["pages", "Seiten"], ["quiz", "Quizze"], ["archiv", "Archiv"], ["karten", "Karten"]];
+  const tabs = [["codes", "Codes"], ["users", "Nutzer"], ["pages", "Seiten"], ["skripte", "Skripte"], ["quiz", "Quizze"], ["archiv", "Archiv"], ["karten", "Karten"]];
   document.getElementById("atabs").replaceChildren(...tabs.map(([k, t]) => btn(t, () => { aTab = k; adminOpen(); }, k === aTab ? "on" : "")));
   const box = document.getElementById("acontent");
   box.replaceChildren(h("p", "muted", "Lädt …"));
-  ({ codes: tabCodes, pages: tabPages, quiz: tabQuiz, archiv: tabArchiv, karten: tabKarten, users: tabUsers })[aTab](box);
+  ({ codes: tabCodes, pages: tabPages, skripte: tabSkripte, quiz: tabQuiz, archiv: tabArchiv, karten: tabKarten, users: tabUsers })[aTab](box);
 }
 
 async function tabCodes(box) {
@@ -44,39 +44,40 @@ async function tabCodes(box) {
 
 async function tabPages(box) {
   const [r1, r2] = await Promise.all([
-    db.from("site_pages").select("slug, title, grp, published").eq("custom", true).order("position"),
+    db.from("site_pages").select("slug, title, grp, stack, position, published, custom, route").neq("slug", "ideen").order("position"),
     db.from("page_editors").select("page_slug, user_id")]);
   if (r1.error) return say(r1.error.message);
   const pages = r1.data, admin = ME.role === "admin";
   const mine = new Set((r2.data || []).filter(e => e.user_id === ME.id).map(e => e.page_slug));
-  const renumber = async () => { await Promise.all(pages.map((p, i) => db.from("site_pages").update({ position: i }).eq("slug", p.slug))); adminOpen(); };
-  const rows = pages.map((p, i) => h("li", "arow", h("span", "", p.title + (p.published ? "" : " (Entwurf)")), h("small", "muted", p.grp),
-    ...(admin ? [btn("↑", () => { move(pages, i, -1); renumber(); }, "ghost sm"), btn("↓", () => { move(pages, i, 1); renumber(); }, "ghost sm")] : []),
-    ...(admin || mine.has(p.slug) ? [btn("Bearbeiten", () => editPage(box, p.slug), "sm")] : []),
-    link("#/c/" + p.slug, "Öffnen", "inl"),
-    ...(admin ? [btn("Löschen", async () => { if (!confirm("Seite „" + p.title + "“ wirklich löschen?")) return; const { error } = await db.from("site_pages").delete().eq("slug", p.slug); say(error ? error.message : "Gelöscht."); adminOpen(); }, "ghost sm")] : [])));
+  const groups = [...GROUPS, ...new Set(pages.map(p => p.grp).filter(g => g && !GROUPS.includes(g)))];
+  const renumber = async list => { await Promise.all(list.map((p, i) => db.from("site_pages").update({ position: i }).eq("slug", p.slug))); adminOpen(); };
+  const out = groups.flatMap(g => {
+    const list = pages.filter(p => p.grp === g);
+    return list.length ? [h("h4", "grp", g), h("ul", "", ...list.map((p, i) => h("li", "arow", h("span", "", p.title + (p.published ? "" : " (Entwurf)")), h("small", "muted", p.stack ? "Stapel: " + p.stack : ""),
+      ...(admin ? [btn("↑", () => { move(list, i, -1); renumber(list); }, "ghost sm"), btn("↓", () => { move(list, i, 1); renumber(list); }, "ghost sm")] : []),
+      ...(admin || mine.has(p.slug) ? [btn("Bearbeiten", () => editPage(box, p.slug), "sm")] : []),
+      link(p.route || "#/c/" + p.slug, "Öffnen", "inl"),
+      ...(admin && p.custom ? [btn("Löschen", async () => { if (!confirm("Seite „" + p.title + "“ wirklich löschen?")) return; const { error } = await db.from("site_pages").delete().eq("slug", p.slug); say(error ? error.message : "Gelöscht."); adminOpen(); }, "ghost sm")] : []))))] : [];
+  });
   const ti = h("input");
-  box.replaceChildren(pages.length ? h("ul", "", ...rows) : h("p", "muted", admin ? "Noch keine eigenen Seiten." : "Dir wurde noch keine Seite zugewiesen."),
-    ...(admin ? [h("h3", "", "Neue Seite"), field("Titel", ti), btn("Anlegen", async () => {
-      const t = ti.value.trim(); if (!t) return;
-      let slug = slugify(t); if (pages.some(p => p.slug === slug)) slug += "-" + Date.now().toString(36).slice(-4);
-      const { error } = await db.from("site_pages").insert({ slug, title: t, position: pages.length, custom: true, published: false });
-      say(error ? error.message : "Seite angelegt (noch Entwurf)."); if (!error) editPage(box, slug);
-    })] : []));
+  box.replaceChildren(...out, ...(admin ? [h("h3", "", "Neue Seite"), field("Titel", ti), btn("Anlegen", async () => {
+    const t = ti.value.trim(); if (!t) return;
+    let slug = slugify(t); if (pages.some(p => p.slug === slug)) slug += "-" + Date.now().toString(36).slice(-4);
+    const { error } = await db.from("site_pages").insert({ slug, title: t, grp: "Community", position: pages.length, custom: true, published: false });
+    say(error ? error.message : "Seite angelegt (noch Entwurf)."); if (!error) editPage(box, slug);
+  })] : []));
 }
 
 async function editPage(box, slug) {
-  const [{ data: pg, error }, { data: qz }] = await Promise.all([db.from("site_pages").select("*").eq("slug", slug).single(), db.from("quizzes").select("slug, title")]);
+  const [{ data: pg, error }, { data: qz }, { data: st }] = await Promise.all([db.from("site_pages").select("*").eq("slug", slug).single(),
+    db.from("quizzes").select("slug, title"), db.from("site_pages").select("stack")]);
   if (error) return say(error.message);
   if (!Array.isArray(pg.blocks)) pg.blocks = [];
+  let stackText = pg.stack || "";
   const quizOpts = (qz || []).map(z => [z.slug, z.title]);
-  const list = h("div"), paint = () => list.replaceChildren(...pg.blocks.map(card));
-  const card = (b, i) => {
-    const c = h("div", "bcard", head(BLOCK_DEF[b.type].name, pg.blocks, i, paint));
-    BLOCK_DEF[b.type].f.forEach(([k, lab, kind]) => c.append(field(lab, kind === "area" ? area(b[k], v => b[k] = v) : kind === "quiz" ? select(quizOpts, b[k], v => b[k] = v) : input(b[k], v => b[k] = v, kind))));
-    return c;
-  };
-  paint();
+  const dl = h("datalist"); dl.id = "stacklist";
+  [...new Set((st || []).map(x => x.stack).filter(Boolean))].forEach(x => { const o = h("option"); o.value = x; dl.append(o); });
+  const stackIn = input(stackText, v => stackText = v); stackIn.setAttribute("list", "stacklist");
   let editors = [];
   if (ME.role === "admin") {
     const mods = (await db.from("profiles").select("id, username").eq("role", "moderator")).data || [];
@@ -86,28 +87,33 @@ async function editPage(box, slug) {
       say(error ? error.message : "Berechtigung gespeichert.");
     }))) : h("p", "muted", "Es gibt noch keine Moderatoren (Rolle im Reiter Nutzer vergeben).")];
   }
-  const typeSel = select(Object.entries(BLOCK_DEF).map(([k, d]) => [k, d.name]), "heading", () => {});
-  box.replaceChildren(btn("← Alle Seiten", adminOpen, "ghost"), link("#/c/" + slug, "Vorschau", "inl"),
-    h("h3", "", "Seite"), field("Titel", input(pg.title, v => pg.title = v)),
+  box.replaceChildren(btn("← Alle Seiten", adminOpen, "ghost"), link(pg.route || "#/c/" + slug, "Vorschau", "inl"), dl,
+    h("h3", "", "Kachel"), field("Titel", input(pg.title, v => pg.title = v)), field("Kurzbeschreibung", input(pg.descr, v => pg.descr = v)),
     field("Symbol", select(LOGOS.map(l => [l, l]), pg.logo, v => pg.logo = v)),
     field("Bereich im Verzeichnis", select(GROUPS.map(g => [g, g]), pg.grp, v => pg.grp = v)),
+    field("Stapel (Seiten mit gleichem Namen im selben Bereich bilden einen Stapel, höchstens 4)", stackIn),
     check("Veröffentlicht (sonst Entwurf)", pg.published, v => pg.published = v), ...editors,
-    h("h3", "", "Inhalte"), list,
-    h("div", "addrow", typeSel, btn("Baustein hinzufügen", () => {
-      const b = { type: typeSel.value }; if (b.type === "spacer") b.size = 24; if (b.type === "quiz" || b.type === "results") b.slug = quizOpts[0] ? quizOpts[0][0] : "";
-      pg.blocks.push(b); paint();
-    }, "ghost")),
+    ...(pg.custom ? [h("h3", "", "Inhalte"), blocksUI(pg, quizOpts)] : [h("p", "muted", "Das ist eine System-Seite, nur die Kachel ist bearbeitbar.")]),
     btn("Speichern", async () => {
-      const { error } = await db.from("site_pages").update({ title: pg.title, logo: pg.logo, grp: pg.grp, published: pg.published, blocks: pg.blocks }).eq("slug", slug);
+      const stack = stackText.trim() || null;
+      if (stack) {
+        const { count } = await db.from("site_pages").select("slug", { count: "exact", head: true }).eq("grp", pg.grp).eq("stack", stack).neq("slug", slug);
+        if ((count || 0) >= 4) return say("Ein Stapel kann höchstens 4 Kacheln enthalten.");
+      }
+      const upd = { title: pg.title, descr: pg.descr, logo: pg.logo, grp: pg.grp, stack, published: pg.published };
+      if (pg.custom) upd.blocks = pg.blocks;
+      const { error } = await db.from("site_pages").update(upd).eq("slug", slug);
       say(error ? error.message : "Seite gespeichert.");
     }));
 }
 
 async function tabQuiz(box) {
-  const { data, error } = await db.from("quizzes").select("slug, title").order("title");
+  const { data, error } = await db.from("quizzes").select("slug, title, position").order("position").order("title");
   if (error) return say(error.message);
   const ns = h("input"), nt = h("input");
-  box.replaceChildren(h("ul", "", ...data.map(z => h("li", "arow", h("span", "", z.title), h("small", "muted", z.slug),
+  const reorder = async () => { const { error } = await db.rpc("reorder_quizzes", { p_slugs: data.map(z => z.slug) }); if (error) say(error.message); adminOpen(); };
+  box.replaceChildren(h("ul", "", ...data.map((z, k) => h("li", "arow", h("span", "", z.title), h("small", "muted", z.slug),
+    btn("↑", () => { move(data, k, -1); reorder(); }, "ghost sm"), btn("↓", () => { move(data, k, 1); reorder(); }, "ghost sm"),
     btn("Bearbeiten", () => editQuiz(box, z.slug, false), "sm"), link("#/quiz/" + z.slug, "Spielen", "inl"), link("#/quiz/" + z.slug + "/ergebnis", "Ergebnisse", "inl"),
     ...(ME.role === "admin" ? [btn("Löschen", async () => { if (!confirm("Quiz samt Antworten löschen?")) return; const { error } = await db.rpc("delete_quiz", { p_slug: z.slug }); say(error ? error.message : "Gelöscht."); adminOpen(); }, "ghost sm")] : [])))),
     h("h3", "", "Neues Quiz"), field("Kurzname (a-z, 0-9, Bindestrich)", ns), field("Titel", nt),

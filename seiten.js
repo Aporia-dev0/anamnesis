@@ -13,22 +13,36 @@ function qrBlock(path) {
   return [h("h3", "", "QR-Code"), qr];
 }
 
+const tileEl = p => {
+  const route = p.route || "#/c/" + p.slug, a = link(route, "", "tile");
+  if (p.quiz) a.dataset.quiz = p.quiz;
+  if (route.startsWith("#/s/")) a.append(h("span", "soon", "BALD"));
+  a.append(pageTitle({ logo: LOGOS.includes(p.logo) ? p.logo : "ideen", title: p.title }, "div"), h("p", "", p.descr || ""));
+  return a;
+};
+function stackEl(name, items) {
+  const n = Math.min(items.length, 4), fan = h("div", "fan");
+  fan.style.setProperty("--n", n);
+  items.slice(0, 4).forEach((p, i) => { const t = tileEl(p); t.style.setProperty("--i", i); fan.append(t); });
+  const st = h("div", "stack", h("div", "stackhead", h("span", "", "STAPEL · " + name), h("b", "", String(n))), fan);
+  st.style.gridColumn = "span " + n;
+  st.addEventListener("click", e => { if (matchMedia("(hover: none)").matches && !st.classList.contains("open")) { e.preventDefault(); st.classList.add("open"); } });
+  return st;
+}
 function directory() {
-  const wrap = h("div", "dir"), map = {};
-  for (const g of GROUPS) {
-    const t = h("div", "tiles small");
-    map[g] = t;
-    for (const p of PAGES.filter(p => p.group === g)) {
-      const a = link(p.route, "", "tile");
-      if (p.quiz) a.dataset.quiz = p.quiz;
-      if (p.soon) a.append(h("span", "soon", "BALD"));
-      a.append(pageTitle(p, "div"), h("p", "", p.desc));
-      t.append(a);
-    }
-    wrap.append(h("h4", "grp", g), t);
-  }
-  decorateScores(wrap);
-  addCustomTiles(map);
+  const wrap = h("div", "dir");
+  db.from("site_pages").select("slug, title, logo, descr, route, grp, stack, position, quiz").order("position").then(({ data, error }) => {
+    const rows = !error && data && data.length ? data : PAGES.map(p => ({ slug: p.slug, title: p.title, logo: p.logo, descr: p.desc, route: p.route, grp: p.group, stack: null, quiz: p.quiz }));
+    wrap.replaceChildren(...GROUPS.flatMap(g => {
+      const items = rows.filter(r => r.grp === g), tiles = h("div", "tiles small"), seen = new Set();
+      items.forEach(p => {
+        if (p.stack) { if (seen.has(p.stack)) return; seen.add(p.stack); const grp = items.filter(x => x.stack === p.stack); tiles.append(grp.length > 1 ? stackEl(p.stack, grp) : tileEl(p)); }
+        else tiles.append(tileEl(p));
+      });
+      return items.length ? [h("h4", "grp", g), tiles] : [];
+    }));
+    decorateScores(wrap);
+  });
   return wrap;
 }
 
@@ -40,9 +54,9 @@ function applyRoute() {
   for (const id of ["auth", "userview", "adminview"]) document.getElementById(id).hidden = true;
   const [a, b, c, d] = m[1].split("/");
   let el;
-  if (a === "skripte") el = skripte();
+  if (a === "skripte") el = skripteUebersicht();
   else if (a === "verzeichnis") el = shell({ logo: "ideen", title: "Seitenverzeichnis" }, directory());
-  else if (a === "p") el = c === "skript" ? skript(b, d) : projekt();
+  else if (a === "p") el = c === "skript" ? skriptSeite(b, d) : customPage(b);
   else if (a === "quiz") el = quizPage(b || "vier-ohren", c === "ergebnis");
   else if (a === "c") el = customPage(b);
   else if (a === "u") el = profilPage(b);
@@ -59,41 +73,6 @@ function applyRoute() {
 addEventListener("hashchange", () => render());
 
 const shell = (page, ...kids) => { const s = h("section", "panel pagecard"); s.append(pageTitle(page, "h1"), ...kids); return s; };
-
-function projekt() {
-  const list = h("ol", "toc");
-  PROJEKT.scripts.forEach(s => list.append(h("li", "", link("#/p/vier-ohren/skript/" + s.id, s.title))));
-  const el = shell({ logo: "forum", title: PROJEKT.title },
-    h("p", "", PROJEKT.intro),
-    link("#/quiz/vier-ohren", "Zum Quiz starten", "btn big"),
-    h("h3", "", "Inhalt"), list,
-    h("h3", "", "Zusatzinfos"), ...PROJEKT.extra.map(t => h("p", "muted", t)),
-    h("h3", "", "Dazu passt"),
-    h("p", "", link("#/lab/karteikasten", "Karteikasten", "inl"), " · ", link("#/lab/fallspiel", "Fallspiel", "inl")),
-    ...qrBlock("#/p/vier-ohren"));
-  return el;
-}
-
-function skript(sid, id) {
-  const S = SKRIPTE.find(x => x.id === sid) || SKRIPTE[0], secs = S.sections;
-  const i = Math.max(0, secs.findIndex(x => x.id === id)), sec = secs[i], nav = h("div", "pn");
-  const to = x => "#/p/" + S.id + "/skript/" + x.id;
-  if (i > 0) nav.append(link(to(secs[i - 1]), "← " + secs[i - 1].title));
-  if (i < secs.length - 1) nav.append(link(to(secs[i + 1]), secs[i + 1].title + " →"));
-  return shell({ logo: "skripte", title: sec.title }, h("p", "muted", S.title), ...sec.text.map(t => h("p", "", t)), nav, link("#/skripte", "Alle Skripte", "inl"), ...qrBlock(to(sec)));
-}
-
-function skripte() {
-  const cab = h("div", "cabinet");
-  SKRIPTE.forEach((S, i) => {
-    const reg = h("div", "reg", h("div", "tab", S.title), h("div", "wrap", h("div", "", h("ol", "", ...S.sections.map(x => h("li", "", link("#/p/" + S.id + "/skript/" + x.id, x.title)))))));
-    reg.style.setProperty("--i", i % 4);
-    reg.tabIndex = 0;
-    reg.onclick = e => { if (!e.target.closest("a")) reg.classList.toggle("open"); };
-    cab.append(reg);
-  });
-  return shell({ logo: "skripte", title: "Skripte" }, cab);
-}
 
 const NORM = { p: [60, 100], s: [100, 129], d: [60, 84], t: [36, 37.4], a: [12, 20], o: [95, 100] };
 const LABEL = { p: "Puls", s: "RR", d: "RR", t: "Temp.", a: "Atmung", o: "SpO₂" };

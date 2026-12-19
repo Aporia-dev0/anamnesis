@@ -1,6 +1,6 @@
-const missing = ["PAGES", "applyRoute", "setAvatar", "AV", "quizPlay", "renderBlocks", "archivUebersicht", "profilPage", "loadCommunity", "loadCenter", "BADGES", "karteikasten", "tabKarten", "COLORS", "applyTheme", "adminOpen"].filter(n => { try { return typeof eval(n) === "undefined"; } catch { return true; } });
+const missing = ["PAGES", "applyRoute", "setAvatar", "AV", "quizPlay", "renderBlocks", "archivUebersicht", "profilPage", "loadCommunity", "loadCenter", "BADGES", "karteikasten", "tabKarten", "skripteUebersicht", "tabSkripte", "COLORS", "applyTheme", "adminOpen"].filter(n => { try { return typeof eval(n) === "undefined"; } catch { return true; } });
 if (missing.length) {
-  document.getElementById("msg").textContent = "Es fehlen Dateien auf GitHub (icons.js, inhalt.js, labor.js, seiten.js, quiz.js, cms.js, archiv.js, gamify.js, karten.js, community.js oder admin.js). Bitte hochladen und neu laden.";
+  document.getElementById("msg").textContent = "Es fehlen Dateien auf GitHub (icons.js, inhalt.js, labor.js, seiten.js, quiz.js, cms.js, archiv.js, gamify.js, karten.js, skripte.js, community.js oder admin.js). Bitte hochladen und neu laden.";
   throw new Error("Fehlend: " + missing.join(", "));
 }
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -28,9 +28,9 @@ function renderTiles() {
 }
 
 async function renderRecent() {
-  const { data } = await db.from("site_pages").select("slug, title, logo, updated_at").order("updated_at", { ascending: false }).limit(5);
+  const { data } = await db.from("site_pages").select("slug, title, logo, route, updated_at").order("updated_at", { ascending: false }).limit(5);
   const rows = (data && data.length ? data : PAGES.slice(0, 5)).map(r => ({
-    page: PAGES.find(p => p.slug === r.slug) || { title: r.title, logo: LOGOS.includes(r.logo) ? r.logo : "ideen", route: "#/c/" + r.slug }, date: r.updated_at
+    page: { title: r.title || (PAGES.find(p => p.slug === r.slug) || {}).title, logo: LOGOS.includes(r.logo) ? r.logo : "ideen", route: r.route || "#/c/" + r.slug }, date: r.updated_at
   }));
   $("slides").replaceChildren(...rows.map(({ page, date }) => {
     const d = document.createElement("a");

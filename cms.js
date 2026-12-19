@@ -1,6 +1,6 @@
 // Seiten aus Bausteinen: Anzeige
 const safeUrl = u => /^(#|https:\/\/)/.test(u || "") ? u : "#";
-const paras = t => String(t || "").split("\n").filter(Boolean).map(x => h("p", "", x));
+const paras = t => String(t || "").split("\n").filter(Boolean).map(x => h("p", "", ...richNodes(x)));
 function renderBlocks(blocks, slug, base = "#/c/") {
   return (Array.isArray(blocks) ? blocks : []).flatMap(b => {
     switch (b.type) {
@@ -13,7 +13,7 @@ function renderBlocks(blocks, slug, base = "#/c/") {
       case "quiz": return [quizPlay(b.slug)];
       case "results": return [quizResults(b.slug)];
       case "qr": return qrBlock(base + slug);
-      default: return [];
+      default: return typeof renderExtra === "function" ? renderExtra(b) : [];
     }
   });
 }

@@ -1,6 +1,6 @@
-const missing = ["PAGES", "applyRoute", "setAvatar", "AV", "quizPlay", "renderBlocks", "archivUebersicht", "profilPage", "loadCommunity", "loadCenter", "BADGES", "karteikasten", "tabKarten", "skripteUebersicht", "tabSkripte", "COLORS", "applyTheme", "adminOpen"].filter(n => { try { return typeof eval(n) === "undefined"; } catch { return true; } });
+const missing = ["PAGES", "applyRoute", "setAvatar", "AV", "quizPlay", "renderBlocks", "archivUebersicht", "profilPage", "loadCommunity", "loadCenter", "BADGES", "karteikasten", "tabKarten", "skripteUebersicht", "tabSkripte", "COLORS", "applyTheme", "adminOpen", "renderExtra", "uploadMedia", "renderExtra2"].filter(n => { try { return typeof eval(n) === "undefined"; } catch { return true; } });
 if (missing.length) {
-  document.getElementById("msg").textContent = "Es fehlen Dateien auf GitHub (icons.js, inhalt.js, labor.js, seiten.js, quiz.js, cms.js, archiv.js, gamify.js, karten.js, skripte.js, community.js oder admin.js). Bitte hochladen und neu laden.";
+  document.getElementById("msg").textContent = "Es fehlen Dateien auf GitHub (icons.js, inhalt.js, labor.js, seiten.js, quiz.js, cms.js, archiv.js, gamify.js, karten.js, skripte.js, bausteine.js, bausteine2.js, community.js oder admin.js). Bitte hochladen und neu laden.";
   throw new Error("Fehlend: " + missing.join(", "));
 }
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);

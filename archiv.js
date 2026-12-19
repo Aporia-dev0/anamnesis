@@ -42,12 +42,14 @@ function blocksUI(obj, quizOpts) {
   const card = (b, i) => {
     const c = h("div", "bcard", head(BLOCK_DEF[b.type].name, obj.blocks, i, paint));
     BLOCK_DEF[b.type].f.forEach(([k, lab, kind]) => c.append(field(lab, kind === "area" ? area(b[k], v => b[k] = v) : kind === "quiz" ? select(quizOpts, b[k], v => b[k] = v) : input(b[k], v => b[k] = v, kind))));
+    if (BLOCK_DEF[b.type].ui) c.append(BLOCK_DEF[b.type].ui(b));
     return c;
   };
   const typeSel = select(Object.entries(BLOCK_DEF).map(([k, d]) => [k, d.name]), "text", () => {});
   paint();
   return h("div", "", list, h("div", "addrow", typeSel, btn("Baustein hinzufügen", () => {
     const b = { type: typeSel.value }; if (b.type === "spacer") b.size = 24; if (b.type === "quiz" || b.type === "results") b.slug = quizOpts[0] ? quizOpts[0][0] : "";
+    if (BLOCK_DEF[b.type].init) Object.assign(b, BLOCK_DEF[b.type].init());
     obj.blocks.push(b); paint();
   }, "ghost")));
 }

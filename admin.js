@@ -165,9 +165,10 @@ function avatarGrid(current, onPick) {
 }
 
 async function tabUsers(box) {
-  const { data, error } = await db.from("profiles").select("id, username, role, avatar, xp, banned_until, created_at").order("username");
+  const { data, error } = await db.from("profiles").select("id, username, role, avatar, xp, banned_until, created_at, avatar_color, avatar_fx").order("username");
   if (error) return say(error.message);
-  const admin = ME.role === "admin", st = { q: "", sort: "name", group: true };
+  const admin = ME.role === "admin", st = { q: "", sort: "name", group: true }, cmap = {};
+  if (admin) { const { data: cs } = await db.rpc("admin_contacts"); (cs || []).forEach(c => cmap[c.id] = c); }
   const banned = p => p.banned_until && new Date(p.banned_until) > Date.now();
   const key = p => banned(p) ? "gesperrt" : p.role;
   const act = async (promise, ok) => { const { error } = await promise; say(error ? error.message : ok); tabUsers(box); };
@@ -182,6 +183,11 @@ async function tabUsers(box) {
       let name = p.username, av = p.avatar;
       dlg("Name und Icon", h("div", "", field("Benutzername", input(name, v => name = v)), avatarGrid(av, k => av = k)),
         async () => { const { error } = await db.rpc("admin_update_profile", { p_user: p.id, p_username: name, p_avatar: av || "" }); say(error ? error.message : "Profil geändert."); if (error) return false; tabUsers(box); });
+    });
+    if (admin) item("Kontaktdaten", () => {
+      const c = cmap[p.id] || {}; let ph = c.phone || "", em = c.email || "";
+      dlg("Kontakt von " + p.username, h("div", "", field("WhatsApp-Nummer", input(ph, v => ph = v)), field("E-Mail", input(em, v => em = v))),
+        async () => { const { error } = await db.rpc("admin_set_contact", { p_user: p.id, p_phone: ph, p_email: em }); say(error ? error.message : "Kontakt gespeichert."); if (error) return false; tabUsers(box); });
     });
     if (!self && (admin || !team)) {
       if (admin) {
@@ -203,9 +209,9 @@ async function tabUsers(box) {
   };
 
   const row = p => {
-    const av = h("div", "mini"); setAvatar(av, p.avatar, p.username);
+    const av = h("div", "mini"); setAvatar(av, p.avatar, p.username, p.avatar_color, p.avatar_fx);
     const menu = btn("⋯", e => { e.stopPropagation(); openMenu(p, menu); }, "ghost sm");
-    return h("li", "arow urow", av, h("span", "", p.username, ...(banned(p) ? [h("small", "ban", " gesperrt bis " + new Date(p.banned_until).toLocaleDateString("de-DE"))] : [])),
+    return h("li", "arow urow", av, h("span", "", p.username, ...(banned(p) ? [h("small", "ban", " gesperrt bis " + new Date(p.banned_until).toLocaleDateString("de-DE"))] : []), ...(cmap[p.id] ? [h("small", "contact", [cmap[p.id].phone, cmap[p.id].email].filter(Boolean).join(" · "))] : [])),
       h("small", "pill", RANK[p.role]), h("small", "muted", p.xp + " XP"), h("small", "muted", new Date(p.created_at).toLocaleDateString("de-DE")), menu);
   };
   const out = h("div");

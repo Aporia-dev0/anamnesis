@@ -8,10 +8,18 @@ function avatarSvg(key) {
   s.append(p);
   return s;
 }
-function setAvatar(el, key, name) {
+function setAvatar(el, key, name, color, fx) {
   el.replaceChildren();
   if (AV[key]) el.append(avatarSvg(key)); else el.textContent = name[0].toUpperCase();
   el.classList.toggle("icon", !!AV[key]);
+  [...el.classList].filter(c => c.startsWith("fx-")).forEach(c => el.classList.remove(c));
+  const g = COLORS[color];
+  ["--g1", "--g2", "--g3"].forEach((v, i) => g ? el.style.setProperty(v, g[i]) : el.style.removeProperty(v));
+  if (fx) el.classList.add("fx-" + fx);
+}
+function applyTheme(me) {
+  const r = document.documentElement.style, c = me && me.site_theme && COLORS[me.avatar_color];
+  if (c) { r.setProperty("--neon", c[1]); r.setProperty("--acid", c[2]); } else { r.removeProperty("--neon"); r.removeProperty("--acid"); }
 }
 
 // Tabs
@@ -21,34 +29,53 @@ document.getElementById("tabs").onclick = e => {
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
   document.querySelectorAll(".pane").forEach(p => p.hidden = p.id !== "pane-" + t);
   if (t === "labor") loadNotes();
+  if (t === "comm") loadCommunity();
 };
 
 // Profil bearbeiten
-let chosen = null;
-document.getElementById("pencil").onclick = () => {
-  if (window.ME.role === "neuling") return say("Profil bearbeiten geht erst nach der Freischaltung.");
-  chosen = window.ME.avatar || null;
-  document.getElementById("e-motto").value = window.ME.motto || "";
-  const box = document.getElementById("avatars");
-  const pv = document.getElementById("e-preview");
-  const show = () => setAvatar(pv, chosen, window.ME.username);
-  box.replaceChildren(...[null, ...Object.keys(AV)].map(k => {
-    const b = document.createElement("button");
-    b.className = "ghost av" + (k === chosen ? " on" : "");
+document.getElementById("pencil").onclick = async () => {
+  const m = window.ME;
+  if (m.role === "neuling") return say("Profil bearbeiten geht erst nach der Freischaltung.");
+  const { data: c } = await db.rpc("my_contact");
+  const f = { avatar: m.avatar || null, color: m.avatar_color || null, fx: m.avatar_fx || null, motto: m.motto || "", theme: !!m.site_theme,
+    phone: (c && c.phone) || "", phoneVis: (c && c.phone_vis) || "admin", email: (c && c.email) || "", emailVis: (c && c.email_vis) || "admin" };
+  const pv = h("div", "avatar"), mot = h("small", "muted"), err = h("p", "ban");
+  const phoneBox = h("div", "fbox"), emailBox = h("div", "fbox"), motBox = h("div", "fbox hl");
+  const refresh = () => {
+    setAvatar(pv, f.avatar, m.username, f.color, f.fx);
+    mot.textContent = f.motto;
+    phoneBox.classList.toggle("hl", f.phoneVis === "klasse");
+    emailBox.classList.toggle("hl", f.emailVis === "klasse");
+  };
+  const sw = h("div", "swatches");
+  [null, ...Object.keys(COLORS)].forEach(k => {
+    const b = h("button", "sw" + (k === f.color ? " on" : "")), g = k ? COLORS[k] : ["#10b981", "#39ff88", "#b6ff3c"];
+    b.style.background = "linear-gradient(135deg," + g.join(",") + ")";
     b.title = k || "Standard";
-    if (k) b.append(avatarSvg(k)); else b.textContent = window.ME.username[0].toUpperCase();
-    b.onclick = () => { chosen = k; [...box.children].forEach(c => c.classList.toggle("on", c === b)); show(); };
-    return b;
-  }));
-  show();
-  document.getElementById("edit").showModal();
-};
-document.getElementById("ecancel").onclick = () => document.getElementById("edit").close();
-document.getElementById("esave").onclick = async () => {
-  const { error } = await db.rpc("update_profile", { p_avatar: chosen, p_motto: document.getElementById("e-motto").value });
-  say(error ? error.message : "Profil gespeichert.");
-  document.getElementById("edit").close();
-  render();
+    b.onclick = () => { f.color = k; [...sw.children].forEach(x => x.classList.toggle("on", x === b)); refresh(); };
+    sw.append(b);
+  });
+  const vis = (v, fn) => select([["admin", "Nur Admins"], ["klasse", "Klassenkameraden"]], v, fn);
+  motBox.append(field("Motto (max. 60 Zeichen)", input(f.motto, v => { f.motto = v; refresh(); })));
+  phoneBox.append(field("WhatsApp-Nummer mit Vorwahl, z. B. +49…", input(f.phone, v => f.phone = v)), field("Sichtbar für", vis(f.phoneVis, v => { f.phoneVis = v; refresh(); })));
+  emailBox.append(field("E-Mail", input(f.email, v => f.email = v)), field("Sichtbar für", vis(f.emailVis, v => { f.emailVis = v; refresh(); })));
+  const body = h("div", "", h("p", "legend", "Neon markierte Angaben sehen alle Klassenkameraden. Telefon und E-Mail kannst du auf „Nur Admins“ stellen."),
+    h("div", "pcard hl", pv, h("div", "", h("b", "", m.username), " ", h("small", "pill", RANK[m.role]), h("br"), mot)),
+    avatarGrid(f.avatar, k => { f.avatar = k; refresh(); }), sw,
+    field("Effekt", select([["", "Kein Effekt"], ["puls", "Pulsieren"], ["dreh", "Rotierend"], ["glanz", "Glanz"]], f.fx || "", v => { f.fx = v || null; refresh(); })),
+    check("Farbschema auch auf der Website nutzen", f.theme, v => f.theme = v),
+    motBox, h("h4", "grp", "Kontakt (optional)"), phoneBox, emailBox, err);
+  refresh();
+  dlg("Profil bearbeiten", body, async () => {
+    const phone = f.phone.replace(/[\s-]/g, "");
+    if (phone && !/^\+?\d{6,15}$/.test(phone)) { err.textContent = "Die Nummer braucht 6 bis 15 Ziffern, optional mit + am Anfang."; return false; }
+    if (f.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email)) { err.textContent = "Bitte eine gültige E-Mail eingeben."; return false; }
+    const { error } = await db.rpc("update_my_profile", { p_avatar: f.avatar || "", p_motto: f.motto, p_color: f.color || "", p_fx: f.fx || "", p_theme: f.theme,
+      p_phone: phone, p_phone_vis: f.phoneVis, p_email: f.email.trim(), p_email_vis: f.emailVis });
+    if (error) { err.textContent = error.message; return false; }
+    say("Profil gespeichert.");
+    render();
+  });
 };
 
 // Notizblock

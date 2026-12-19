@@ -21,3 +21,8 @@ const AV = {
   pillendose: "M10 14h28v6H10zM12 20h24v22H12zM18 28h12",
   haende: "M24 6c0 0-6 8-6 12a6 6 0 0012 0c0-4-6-12-6-12zM8 34h8l8 4h12a4 4 0 010 8H22l-6-3H8z"
 };
+// Farbschemata für Profilbilder (und optional die ganze Website): [dunkel, Hauptfarbe, hell]
+const COLORS = {
+  eis: ["#0ea5e9", "#38e1ff", "#a5b4fc"], glut: ["#ef4444", "#ff8a3d", "#ffd24a"], violett: ["#7c3aed", "#c07bff", "#ff7bd6"],
+  gold: ["#d97706", "#ffd24a", "#fff08a"], rosa: ["#db2777", "#ff6fa8", "#ffb3d1"], mono: ["#6b7280", "#e6ece8", "#ffffff"]
+};

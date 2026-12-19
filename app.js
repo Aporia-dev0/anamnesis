@@ -1,6 +1,6 @@
-const missing = ["PAGES", "applyRoute", "setAvatar", "AV", "quizPlay", "renderBlocks", "archivUebersicht", "adminOpen"].filter(n => { try { return typeof eval(n) === "undefined"; } catch { return true; } });
+const missing = ["PAGES", "applyRoute", "setAvatar", "AV", "quizPlay", "renderBlocks", "archivUebersicht", "profilPage", "loadCommunity", "COLORS", "applyTheme", "adminOpen"].filter(n => { try { return typeof eval(n) === "undefined"; } catch { return true; } });
 if (missing.length) {
-  document.getElementById("msg").textContent = "Es fehlen Dateien auf GitHub (icons.js, inhalt.js, labor.js, seiten.js, quiz.js, cms.js, archiv.js oder admin.js). Bitte hochladen und neu laden.";
+  document.getElementById("msg").textContent = "Es fehlen Dateien auf GitHub (icons.js, inhalt.js, labor.js, seiten.js, quiz.js, cms.js, archiv.js, community.js oder admin.js). Bitte hochladen und neu laden.";
   throw new Error("Fehlend: " + missing.join(", "));
 }
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -69,9 +69,10 @@ async function render() {
   const { data: { session } } = await db.auth.getSession();
   $("logintop").hidden = true;
   if (session) {
-    const { data: who } = await db.from("profiles").select("username, role, avatar, motto, xp, banned_until").eq("id", session.user.id).single();
+    const { data: who } = await db.from("profiles").select("username, role, avatar, motto, xp, banned_until, avatar_color, avatar_fx, site_theme").eq("id", session.user.id).single();
     window.ME = who ? { id: session.user.id, ...who, role: who.banned_until && new Date(who.banned_until) > Date.now() ? "neuling" : who.role } : null;
   } else window.ME = null;
+  applyTheme(window.ME);
   if (applyRoute()) { document.body.classList.add("sub"); $("logout").hidden = !session; $("switch").hidden = true; $("logintop").hidden = !!session; return; }
   document.body.classList.remove("sub");
   $("auth").hidden = !!session;
@@ -81,14 +82,15 @@ async function render() {
   $("switch").hidden = true;
   $("switch").classList.remove("admin");
   if (!session) return;
-  const { data: me, error } = await db.from("profiles").select("username, role, avatar, motto, xp, banned_until").eq("id", session.user.id).single();
+  const { data: me, error } = await db.from("profiles").select("username, role, avatar, motto, xp, banned_until, avatar_color, avatar_fx, site_theme").eq("id", session.user.id).single();
   if (error) return say("Profil konnte nicht geladen werden: " + error.message);
   $("name").textContent = me.username;
-  setAvatar($("avatar"), me.avatar, me.username);
+  setAvatar($("avatar"), me.avatar, me.username, me.avatar_color, me.avatar_fx);
   $("motto").textContent = me.motto || "";
   const banned = me.banned_until && new Date(me.banned_until) > Date.now();
   window.ME = { id: session.user.id, ...me, role: banned ? "neuling" : me.role };
   $("xp").textContent = me.xp ?? 0;
+  applyTheme(window.ME);
   if (banned) say("Dein Konto ist gesperrt bis " + new Date(me.banned_until).toLocaleDateString("de-DE") + ".");
   $("rank").textContent = banned ? "Gesperrt" : RANK[me.role];
   $("since").textContent = new Date(session.user.created_at).toLocaleDateString("de-DE");

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ANAMNESIS</title>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -65,6 +65,7 @@
       <nav class="tabs" id="tabs">
         <button data-t="home" class="on">Dashboard</button>
         <button data-t="labor">Mein Labor</button>
+        <button data-t="comm">Community</button>
         <button data-t="ideen">Ideenlabor</button>
       </nav>
       <div id="pane-home" class="pane">
@@ -114,19 +115,13 @@
         </section>
       </div>
 
+      <div id="pane-comm" class="pane" hidden></div>
+
       <div id="pane-ideen" class="pane" hidden>
         <div class="tiles" id="ideas"></div>
       </div>
     </div>
   </div>
-
-  <dialog id="edit" class="panel">
-    <h3>Profil bearbeiten</h3>
-    <div class="avatar" id="e-preview"></div>
-    <div class="avatars" id="avatars"></div>
-    <label>Motto (max. 60 Zeichen) <input id="e-motto" maxlength="60"></label>
-    <button id="esave">Speichern</button><button id="ecancel" class="ghost">Abbrechen</button>
-  </dialog>
 
   <section id="adminview" class="panel" hidden>
     <h2 class="pt" id="admintitle"></h2>
@@ -140,17 +135,18 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js?v=3"></script>
-<script src="icons.js?v=13"></script>
-<script src="effects.js?v=13"></script>
+<script src="icons.js?v=14"></script>
+<script src="effects.js?v=14"></script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="inhalt.js?v=13"></script>
-<script src="labor.js?v=13"></script>
-<script src="seiten.js?v=13"></script>
-<script src="quiz.js?v=13"></script>
-<script src="cms.js?v=13"></script>
-<script src="archiv.js?v=13"></script>
-<script src="admin.js?v=13"></script>
-<script src="app.js?v=13"></script>
+<script src="inhalt.js?v=14"></script>
+<script src="labor.js?v=14"></script>
+<script src="seiten.js?v=14"></script>
+<script src="quiz.js?v=14"></script>
+<script src="cms.js?v=14"></script>
+<script src="archiv.js?v=14"></script>
+<script src="community.js?v=14"></script>
+<script src="admin.js?v=14"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>

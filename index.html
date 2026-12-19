@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ANAMNESIS</title>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -53,17 +53,19 @@
       <p class="muted" id="motto"></p>
       <dl>
         <div><dt>XP</dt><dd id="xp">0</dd></div>
-        <div><dt>Quizze</dt><dd>0</dd></div>
+        <div><dt>Quizze</dt><dd id="qcount">0</dd></div>
         <div><dt>Dabei seit</dt><dd id="since"></dd></div>
       </dl>
       <div class="bar"><i></i></div>
       <h3>Phiolen</h3>
       <div class="badges" id="badges"></div>
+      <button id="gc-open" class="ghost">Gamification-Center</button>
     </aside>
 
     <div class="stage">
       <nav class="tabs" id="tabs">
         <button data-t="home" class="on">Dashboard</button>
+        <button data-t="center">Center</button>
         <button data-t="labor">Mein Labor</button>
         <button data-t="comm">Community</button>
         <button data-t="ideen">Ideenlabor</button>
@@ -85,6 +87,8 @@
           <div id="tiles"></div>
         </section>
       </div>
+
+      <div id="pane-center" class="pane" hidden></div>
 
       <div id="pane-labor" class="pane" hidden>
         <section class="panel">
@@ -135,18 +139,19 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js?v=3"></script>
-<script src="icons.js?v=14"></script>
-<script src="effects.js?v=14"></script>
+<script src="icons.js?v=15"></script>
+<script src="effects.js?v=15"></script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="inhalt.js?v=14"></script>
-<script src="labor.js?v=14"></script>
-<script src="seiten.js?v=14"></script>
-<script src="quiz.js?v=14"></script>
-<script src="cms.js?v=14"></script>
-<script src="archiv.js?v=14"></script>
-<script src="community.js?v=14"></script>
-<script src="admin.js?v=14"></script>
-<script src="app.js?v=14"></script>
+<script src="inhalt.js?v=15"></script>
+<script src="labor.js?v=15"></script>
+<script src="seiten.js?v=15"></script>
+<script src="quiz.js?v=15"></script>
+<script src="cms.js?v=15"></script>
+<script src="archiv.js?v=15"></script>
+<script src="gamify.js?v=15"></script>
+<script src="community.js?v=15"></script>
+<script src="admin.js?v=15"></script>
+<script src="app.js?v=15"></script>
 </body>
 </html>

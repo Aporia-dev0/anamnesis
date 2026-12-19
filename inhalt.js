@@ -2,7 +2,7 @@
 const GROUPS = ["Aktuelles Projekt", "Ideenlabor", "Community"];
 const PAGES = [
   { slug: "projekt", title: "4-Ohren-Modell", logo: "forum", desc: "Projektseite mit Inhalt", route: "#/p/vier-ohren", group: "Aktuelles Projekt" },
-  { slug: "quiz", title: "Live-Quiz", logo: "quiz", desc: "Teste dein Wissen", route: "#/quiz/vier-ohren", group: "Aktuelles Projekt" },
+  { slug: "quiz", title: "Live-Quiz", logo: "quiz", desc: "Teste dein Wissen", route: "#/quiz/vier-ohren", group: "Aktuelles Projekt", quiz: "vier-ohren" },
   { slug: "skripte", title: "Skripte", logo: "skripte", desc: "Zusatzwissen", route: "#/skripte", group: "Aktuelles Projekt" },
   { slug: "karten", title: "Karteikasten", logo: "karten", desc: "Karten aufdecken", route: "#/lab/karteikasten", group: "Ideenlabor" },
   { slug: "monitor", title: "Vitalzeichen-Monitor", logo: "puls", desc: "Werte beurteilen", route: "#/lab/monitor", group: "Ideenlabor" },
@@ -49,7 +49,7 @@ const FALL = {
   abwehr: { end: true, text: "Herr Weber schweigt und wendet sich ab. Du hast den Satz auf dem Beziehungsohr gehört (Vorwurf an dich) und dich verteidigt. Das Gespräch ist beendet, bevor es begann." },
   appell: { text: "Herr Weber nickt knapp. Du hast den Appell erkannt und erfüllt, das ist freundlich. Hinter der Äußerung könnte aber mehr stecken. Was tust du, wenn du zurückkommst?", ch: [["Kaffee abstellen und gehen.", "gut"], ["Kaffee abstellen und fragen, wie sein Tag war.", "offen"]] },
   gut: { end: true, text: "Herr Weber trinkt schweigend. Du hast sachlich und appellbezogen geholfen, die Selbstoffenbarung (Wie geht es ihm?) blieb unbeachtet." },
-  offen: { end: true, text: "Herr Weber seufzt: „Meine Tochter hat gestern nicht angerufen.“ Mit dem Selbstoffenbarungsohr hast du das eigentliche Anliegen erreicht. Der Kaffee war nur der Anlass." }
+  offen: { end: true, good: true, text: "Herr Weber seufzt: „Meine Tochter hat gestern nicht angerufen.“ Mit dem Selbstoffenbarungsohr hast du das eigentliche Anliegen erreicht. Der Kaffee war nur der Anlass." }
 };
 const SKRIPTE = [
   { id: "vier-ohren", title: "Das 4-Ohren-Modell", sections: PROJEKT.scripts },

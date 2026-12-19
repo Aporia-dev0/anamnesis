@@ -114,7 +114,7 @@ async function tabQuiz(box) {
     btn("Anlegen", () => { if (!ns.value || !nt.value) return say("Kurzname und Titel angeben."); editQuiz(box, ns.value.trim(), true, nt.value.trim()); }));
 }
 
-async function editQuiz(box, slug, isNew, newTitle) {
+async function editQuiz(box, slug, isNew, newTitle, mine) {
   let title = newTitle || "", Q = [];
   if (!isNew) {
     const [{ data: z }, { data: qs, error }] = await Promise.all([db.from("quizzes").select("title").eq("slug", slug).single(),
@@ -133,13 +133,13 @@ async function editQuiz(box, slug, isNew, newTitle) {
     return c;
   };
   paint();
-  box.replaceChildren(btn("← Alle Quizze", adminOpen, "ghost"), h("h3", "", slug), field("Titel", input(title, v => title = v)),
+  box.replaceChildren(btn("← Zurück", mine ? loadCenter : adminOpen, "ghost"), h("h3", "", mine ? "" : slug), field("Titel", input(title, v => title = v)),
     list,
     btn("+ Frage", () => { Q.push({ q: "", options: ["", "", "", ""], correct: 0, explanation: "" }); paint(); }, "ghost"),
     btn("Speichern", async () => {
       if (Q.some(x => !x.q.trim() || x.options.some(o => !o.trim()))) return say("Alle Fragen und Antworten müssen ausgefüllt sein.");
-      const { error } = await db.rpc("save_quiz", { p_slug: slug, p_title: title, p_questions: Q.map(x => ({ id: x.id || "", q: x.q.trim(), options: x.options.map(o => o.trim()), correct: x.correct, explanation: x.explanation || "" })) });
-      say(error ? error.message : "Quiz gespeichert."); if (!error && isNew) editQuiz(box, slug, false);
+      const { data: ns, error } = await db.rpc(mine ? "save_my_quiz" : "save_quiz", { p_slug: slug, p_title: title, p_questions: Q.map(x => ({ id: x.id || "", q: x.q.trim(), options: x.options.map(o => o.trim()), correct: x.correct, explanation: x.explanation || "" })) });
+      say(error ? error.message : "Quiz gespeichert."); if (!error && isNew) editQuiz(box, (typeof ns === "string" && ns) || slug, false, "", mine);
     }));
 }
 

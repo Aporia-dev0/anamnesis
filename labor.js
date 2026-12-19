@@ -29,6 +29,7 @@ document.getElementById("tabs").onclick = e => {
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
   document.querySelectorAll(".pane").forEach(p => p.hidden = p.id !== "pane-" + t);
   if (t === "labor") loadNotes();
+  if (t === "center") loadCenter();
   if (t === "comm") loadCommunity();
 };
 
@@ -145,3 +146,5 @@ addEventListener("DOMContentLoaded", () => document.getElementById("ideas").repl
   a.append(soon, pageTitle({ logo, title }, "div"), p);
   return a;
 })));
+
+document.getElementById("gc-open").onclick = () => document.querySelector('[data-t="center"]').click();

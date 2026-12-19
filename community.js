@@ -8,6 +8,7 @@ function showPreview(p, anchor) {
   hidePreview();
   const av = h("div", "avatar"); setAvatar(av, p.avatar, p.username, p.avatar_color, p.avatar_fx);
   previewEl = h("div", "hcard", av, h("b", "", p.username), h("small", "pill", RANK[p.role]), h("div", "lvline", "LVL " + level(p.xp) + " · " + p.xp + " XP"), xpBar(p.xp),
+    ...(p.badges && p.badges.length ? [h("div", "bdgs", ...p.badges.map(badgeMini))] : []),
     ...(p.motto ? [h("p", "muted", p.motto)] : []), h("small", "muted", "Dabei seit " + dateDe(p.created_at)));
   document.body.append(previewEl);
   const r = anchor.getBoundingClientRect(), w = previewEl.offsetWidth, ph = previewEl.offsetHeight;
@@ -37,7 +38,15 @@ async function loadCommunity() {
     grid.replaceChildren(...rows.map(card));
   };
   const q = input("", v => { st.q = v; paint(); }); q.placeholder = "Suchen …";
-  pane.replaceChildren(h("div", "toolbar", q,
+  const topQ = h("div"); topQuizzesEl().then(el => topQ.replaceChildren(el)).catch(() => {});
+  const xpTop = [...data].sort((a, b) => b.xp - a.xp).slice(0, 5);
+  const xpPanel = h("section", "panel", h("h3", "", "XP-Rangliste"), h("div", "toplist", ...xpTop.map((p, i) => {
+    const av = h("div", "mini"); setAvatar(av, p.avatar, p.username, p.avatar_color, p.avatar_fx);
+    const a = link("#/u/" + p.id, "", "trow");
+    a.append(i < 3 ? svgEl("troph", "medal " + ["g", "s", "b"][i]) : h("span", "medal n", String(i + 1)), av, h("div", "tt", h("b", "", p.username), h("small", "", "LVL " + level(p.xp) + " · " + p.xp + " XP")));
+    return a;
+  })));
+  pane.replaceChildren(h("div", "two", topQ, xpPanel), h("div", "toolbar", q,
     select([["name", "Name A–Z"], ["xp", "Meiste XP"], ["neu", "Neueste zuerst"]], "name", v => { st.sort = v; paint(); }),
     select([["", "Alle Rollen"], ["mitglied", "Mitschüler"], ["stammgast", "Stammgäste"], ["moderator", "Moderatoren"], ["admin", "Admins"]], "", v => { st.rank = v; paint(); })), grid);
   paint();
@@ -57,7 +66,7 @@ function profilPage(id) {
     if (p.email) cs.push(contact("E-Mail", "mailto:" + p.email, p.email_vis === "admin"));
     el.replaceChildren(h("div", "hero", av, h("div", "hinfo", h("h2", "pname", p.username),
       h("div", "", h("span", "pill", RANK[p.role]), " ", h("span", "lv", "LVL " + level(p.xp))), xpBar(p.xp),
-      h("small", "muted", (p.xp % 100) + " / 100 XP bis LVL " + (level(p.xp) + 1)))),
+      h("small", "muted", (p.xp % 100) + " / 100 XP bis LVL " + (level(p.xp) + 1)), ...(p.badges && p.badges.length ? [h("div", "bdgs", ...p.badges.map(badgeMini))] : []))),
       ...(p.motto ? [h("blockquote", "", p.motto)] : []),
       h("div", "facts", h("div", "", h("small", "", "XP"), h("b", "", String(p.xp))), h("div", "", h("small", "", "Level"), h("b", "", String(level(p.xp)))), h("div", "", h("small", "", "Dabei seit"), h("b", "", dateDe(p.created_at)))),
       ...(cs.length ? [h("h3", "", "Kontakt"), h("div", "cbtns", ...cs)] : []),

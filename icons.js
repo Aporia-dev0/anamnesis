@@ -26,3 +26,16 @@ const COLORS = {
   eis: ["#0ea5e9", "#38e1ff", "#a5b4fc"], glut: ["#ef4444", "#ff8a3d", "#ffd24a"], violett: ["#7c3aed", "#c07bff", "#ff7bd6"],
   gold: ["#d97706", "#ffd24a", "#fff08a"], rosa: ["#db2777", "#ff6fa8", "#ffb3d1"], mono: ["#6b7280", "#e6ece8", "#ffffff"]
 };
+// Badges und Trophäen (Regeln stehen in der Datenbankfunktion award_badges)
+const BADGES = [
+  { id: "visite", name: "Erste Visite", desc: "Eine Quizfrage beantworten", icon: "stethoskop" },
+  { id: "treffer10", name: "Zehn Treffer", desc: "10 Quizfragen richtig beantworten", icon: "kapsel" },
+  { id: "treffer50", name: "Fünfzig Treffer", desc: "50 Quizfragen richtig beantworten", icon: "pillendose" },
+  { id: "makellos", name: "Makellos", desc: "Ein Quiz mit mindestens 3 Fragen komplett richtig lösen", icon: "stern" },
+  { id: "autor", name: "Quizmeister", desc: "Ein eigenes Quiz erstellen", icon: "klingel" },
+  { id: "monitor", name: "Monitor-Profi", desc: "15 Fälle im Vitalzeichen-Monitor richtig beurteilen", icon: "puls" },
+  { id: "fallheld", name: "Fallheld", desc: "Das Fallspiel dreimal gut lösen", icon: "haende" },
+  { id: "duellant", name: "Begriffs-Duellant", desc: "Das Fachbegriff-Duell dreimal spielen", icon: "molekuel" },
+  { id: "level3", name: "Level 3", desc: "200 XP sammeln", icon: "lunge" },
+  { id: "level5", name: "Level 5", desc: "400 XP sammeln", icon: "herz" }
+];

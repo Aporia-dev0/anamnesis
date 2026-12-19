@@ -20,12 +20,14 @@ function directory() {
     map[g] = t;
     for (const p of PAGES.filter(p => p.group === g)) {
       const a = link(p.route, "", "tile");
+      if (p.quiz) a.dataset.quiz = p.quiz;
       if (p.soon) a.append(h("span", "soon", "BALD"));
       a.append(pageTitle(p, "div"), h("p", "", p.desc));
       t.append(a);
     }
     wrap.append(h("h4", "grp", g), t);
   }
+  decorateScores(wrap);
   addCustomTiles(map);
   return wrap;
 }
@@ -128,6 +130,7 @@ function monitor() {
     const fb = h("div");
     const answer = auff => {
       const ok = auff === bad.length > 0; if (ok) score++;
+      track("monitor", 1, ok ? 1 : 0);
       fb.replaceChildren(h("p", "", (ok ? "Richtig. " : "Leider falsch. ") + (bad.length ? "Auffällig: " + [...new Set(bad.map(k => LABEL[k]))].join(", ") + "." : "Alle Werte im Normbereich.")), btn("Weiter", () => { round++; next(); }));
       ctl.hidden = true;
     };
@@ -142,6 +145,7 @@ function fallspiel() {
   const box = h("div");
   const go = key => {
     const n = FALL[key];
+    if (n.end) track("fallspiel", 1, n.good ? 1 : 0);
     box.replaceChildren(h("p", "", n.text), ...(n.end ? [btn("Nochmal spielen", () => go("start")), link("#/p/vier-ohren", "Zur Projektseite", "btn ghost")] : n.ch.map(([t, to]) => btn(t, () => go(to), "opt"))));
   };
   go("start");
@@ -159,6 +163,7 @@ function duell() {
       if (pick.i === i) { pick.b.classList.replace("sel", "right"); b.classList.add("right"); pick.b.disabled = b.disabled = true; rest--; }
       else { fehler++; pick.b.classList.remove("sel"); b.classList.add("wrong"); setTimeout(() => b.classList.remove("wrong"), 500); }
       pick = null;
+      if (!rest) track("duell", 1, fehler <= 2 ? 1 : 0);
       info.textContent = rest ? "Fehler: " + fehler : "Geschafft mit " + fehler + " Fehlern!";
     }, "opt"); return b;
   }));

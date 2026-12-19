@@ -27,6 +27,7 @@ function quizPlay(slug) {
       if (error) return fb.append(h("p", "", "Fehler: " + error.message));
       [...opts.children].forEach((b, n) => b.classList.add(n === r.correct ? "right" : n === k ? "wrong" : "dim"));
       if (r.right) score++;
+      announce(r);
       fb.append(h("p", "", (r.right ? "Richtig. " : "Leider falsch. ") + r.explanation),
         btn(i === qs.length - 1 ? "Ergebnis" : "Weiter", () => { i++; ask(); }));
     }, "opt")));
@@ -47,7 +48,7 @@ function quizResults(slug) {
   const paint = d => {
     const rank = h("ol", "rank", ...d.ranking.map(r => {
       const av = h("div", "mini");
-      setAvatar(av, r.avatar, r.username);
+      setAvatar(av, r.avatar, r.username, r.avatar_color, r.avatar_fx);
       return h("li", "", av, h("span", "", r.username), h("b", "", r.score + "/" + r.answered));
     }));
     const qs = d.questions.map(q => {

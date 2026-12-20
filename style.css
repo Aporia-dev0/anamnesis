@@ -372,7 +372,10 @@ dialog{max-height:90vh;overflow:auto;max-width:30rem}
 .rdot:hover .rlabel,.rdot:focus-visible .rlabel{opacity:1;transform:translate(0,-50%)}
 @media(max-width:700px){.radar{right:.3rem}.dpad{width:5.4rem;height:5.4rem}.navdock{left:.5rem;bottom:.5rem}}
 .tourveil{position:fixed;inset:0;z-index:998}
-.spot{position:fixed;z-index:999;pointer-events:none;border-radius:16px;border:2px solid var(--neon);box-shadow:0 0 0 100vmax #000b,0 0 26px var(--neon),inset 0 0 16px color-mix(in srgb,var(--neon) 30%,transparent);transition:left .45s,top .45s,width .45s,height .45s;animation:glowpulse 2s infinite}
+.spot{position:fixed;z-index:999;pointer-events:none;border-radius:16px;border:1.5px solid color-mix(in srgb,var(--neon) 70%,transparent);box-shadow:0 0 0 100vmax #000b,0 0 10px color-mix(in srgb,var(--neon) 28%,transparent);transition:left .5s ease,top .5s ease,width .5s ease,height .5s ease}
 .tip{position:fixed;z-index:1000;width:min(21rem,calc(100vw - 16px));padding:1rem 1.1rem;background:linear-gradient(160deg,#202427,#131517);border:1px solid var(--neon);border-radius:16px;box-shadow:0 12px 40px #000c,0 0 24px color-mix(in srgb,var(--neon) 25%,transparent)}
 .tip small{color:var(--acid);font:400 .75rem "Share Tech Mono",monospace}.tip h3{margin:.2rem 0 .3rem;text-transform:none;letter-spacing:0;font:800 1.2rem Outfit;color:var(--text)}.tip p{margin:0 0 .7rem;color:var(--muted)}
-@media(prefers-reduced-motion:reduce){.uparrow,.rdot,.rlabel,.spot{transition:none}.uparrow.show,.spot{animation:none}}
+@media(prefers-reduced-motion:reduce){.uparrow,.rdot,.rlabel,.spot{transition:none}.uparrow.show{animation:none}}
+
+.tipbtns{display:flex;align-items:center;gap:.4rem}.tipbtns button{margin:0}.tip .back{padding:.2rem .65rem;font-size:.95rem;line-height:1.2}
+.rdot.s{width:8px;height:8px;margin-right:2px;border-width:1.5px;border-color:#3a4540}.rdot.s:hover,.rdot.s.on{transform:scale(1.5)}

@@ -57,7 +57,7 @@ function renderExtra(b) {
       const pdf = /\.pdf(\?|$)/i.test(u), src = /\.pptx?(\?|$)/i.test(u) ? "https://view.officeapps.live.com/op/embed.aspx?src=" + encodeURIComponent(u) : u;
       const fr = h("iframe"); fr.src = src; fr.title = b.title || "Präsentation"; fr.allowFullscreen = true; fr.loading = "lazy"; fr.referrerPolicy = "no-referrer";
       if (!pdf) fr.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-forms");
-      const box = h("div", "pptbox", fr);
+      const box = radarMark(h("div", "pptbox", fr), "Präsentation");
       box.append(btn("Vollbild", () => box.requestFullscreen && box.requestFullscreen(), "ghost sm fs"));
       return [...(b.title ? [h("h3", "", b.title)] : []), box, link(u, "Datei öffnen", "inl")];
     }

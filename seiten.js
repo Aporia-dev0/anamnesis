@@ -9,6 +9,7 @@ const staffView = () => !!window.ME && ["admin", "moderator"].includes(window.ME
 function qrBlock(path) {
   if (!staffView()) return [];
   const qr = h("div", "qr");
+  qr.dataset.radar = "QR-Code";
   setTimeout(() => { if (window.QRCode) new QRCode(qr, { text: location.origin + location.pathname + path, width: 170, height: 170 }); }, 0);
   return [h("h3", "", "QR-Code"), qr];
 }

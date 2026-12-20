@@ -31,141 +31,17 @@ async function adminOpen() {
 }
 
 async function tabCodes(box) {
-  const list = h("ul");
+  const list = h("ul"), roles = ME.role === "admin" ? ["mitglied", "stammgast", "moderator", "admin"] : ["mitglied", "stammgast"];
+  let role = "mitglied";
   const load = async () => {
-    const { data, error } = await db.from("invite_codes").select("code").is("used_by", null);
+    const { data, error } = await db.from("invite_codes").select("code, role").is("used_by", null);
     if (error) return say(error.message);
-    list.replaceChildren(...data.map(r => h("li", "arow", h("span", "code", r.code),
+    list.replaceChildren(...data.map(r => h("li", "arow", h("span", "code", r.code), h("small", "pill", RANK[r.role] || r.role),
       btn("Löschen", async () => { const { error } = await db.rpc("delete_code", { p_code: r.code }); say(error ? error.message : "Code gelöscht."); load(); }, "ghost sm"))));
   };
-  box.replaceChildren(btn("Code erzeugen", async () => { const { error } = await db.rpc("create_code"); say(error ? error.message : "Neuer Code erzeugt."); load(); }), list);
+  box.replaceChildren(h("div", "toolbar", select(roles.map(r => [r, RANK[r]]), role, v => role = v),
+    btn("Code erzeugen", async () => { const { error } = await db.rpc("create_code", { p_role: role }); say(error ? error.message : "Neuer Code für " + RANK[role] + " erzeugt."); load(); })), list);
   load();
-}
-
-function groupInput(value, sugg, onSave) {
-  const wrap = h("div", "ginput"), i = h("input"), pop = h("div", "gpop");
-  i.value = value || ""; i.placeholder = "Gruppe"; i.maxLength = 40; pop.hidden = true;
-  const fill = () => { pop.replaceChildren(...sugg().filter(s => s !== i.value.trim()).map(s => { const b = h("button", "ghost sm", s); b.onmousedown = e => { e.preventDefault(); i.value = s; pop.hidden = true; onSave(s); }; return b; })); pop.hidden = !pop.children.length; };
-  i.onfocus = fill; i.oninput = fill;
-  i.onblur = () => { pop.hidden = true; if (i.value.trim() !== (value || "")) onSave(i.value.trim()); };
-  i.onkeydown = e => { if (e.key === "Enter") i.blur(); };
-  wrap.append(i, pop);
-  return wrap;
-}
-
-async function tabPages(box) {
-  const [r1, r2] = await Promise.all([
-    db.from("site_pages").select("slug, title, grp, stack, position, published, custom, route").neq("slug", "ideen").order("position"),
-    db.from("page_editors").select("page_slug, user_id")]);
-  if (r1.error) return say(r1.error.message);
-  const pages = r1.data, admin = ME.role === "admin";
-  const mine = new Set((r2.data || []).filter(e => e.user_id === ME.id).map(e => e.page_slug));
-  const groups = [...GROUPS, ...new Set(pages.map(p => p.grp).filter(g => g && !GROUPS.includes(g)))];
-  const renumber = async list => { await Promise.all(list.map((p, i) => db.from("site_pages").update({ position: i }).eq("slug", p.slug))); adminOpen(); };
-  const out = groups.flatMap(g => {
-    const list = pages.filter(p => p.grp === g);
-    const stacks = () => [...new Set(list.map(x => x.stack).filter(Boolean))].sort();
-    const setStack = async (p, name) => {
-      name = name || null;
-      if (name && pages.filter(x => x.grp === p.grp && x.stack === name && x.slug !== p.slug).length >= 4) { say("Eine Gruppe kann höchstens 4 Kacheln enthalten."); return adminOpen(); }
-      const { error } = await db.from("site_pages").update({ stack: name }).eq("slug", p.slug);
-      say(error ? error.message : name ? "Gruppe gesetzt." : "Gruppe entfernt."); adminOpen();
-    };
-    return list.length ? [h("h4", "grp", g), h("ul", "", ...list.map((p, i) => h("li", "arow", h("span", "", p.title + (p.published ? "" : " (Entwurf)")),
-      ...(admin || mine.has(p.slug) ? [groupInput(p.stack, stacks, v => setStack(p, v))] : [h("small", "muted", p.stack || "")]),
-      ...(admin ? [btn("↑", () => { move(list, i, -1); renumber(list); }, "ghost sm"), btn("↓", () => { move(list, i, 1); renumber(list); }, "ghost sm")] : []),
-      ...(admin || mine.has(p.slug) ? [btn("Bearbeiten", () => editPage(box, p.slug), "sm")] : []),
-      link(p.route || "#/c/" + p.slug, "Öffnen", "inl"),
-      ...(admin && p.custom ? [btn("Löschen", async () => { if (!confirm("Seite „" + p.title + "“ wirklich löschen?")) return; const { error } = await db.from("site_pages").delete().eq("slug", p.slug); say(error ? error.message : "Gelöscht."); adminOpen(); }, "ghost sm")] : []))))] : [];
-  });
-  const ti = h("input");
-  box.replaceChildren(...out, ...(admin ? [h("h3", "", "Neue Seite"), field("Titel", ti), btn("Anlegen", async () => {
-    const t = ti.value.trim(); if (!t) return;
-    let slug = slugify(t); if (pages.some(p => p.slug === slug)) slug += "-" + Date.now().toString(36).slice(-4);
-    const { error } = await db.from("site_pages").insert({ slug, title: t, grp: "Community", position: pages.length, custom: true, published: false });
-    say(error ? error.message : "Seite angelegt (noch Entwurf)."); if (!error) editPage(box, slug);
-  })] : []));
-}
-
-async function editPage(box, slug) {
-  const [{ data: pg, error }, { data: qz }, { data: st }] = await Promise.all([db.from("site_pages").select("*").eq("slug", slug).single(),
-    db.from("quizzes").select("slug, title"), db.from("site_pages").select("stack, grp")]);
-  if (error) return say(error.message);
-  if (!Array.isArray(pg.blocks)) pg.blocks = [];
-  let stackText = pg.stack || "";
-  const quizOpts = (qz || []).map(z => [z.slug, z.title]);
-  const dl = h("datalist"); dl.id = "stacklist";
-  [...new Set((st || []).map(x => x.stack).filter(Boolean))].forEach(x => { const o = h("option"); o.value = x; dl.append(o); });
-  const sugg = () => [...new Set((st || []).filter(x => x.grp === pg.grp).map(x => x.stack).filter(Boolean))].sort(), stackIn = groupInput(stackText, sugg, v => stackText = v);
-  let editors = [];
-  if (ME.role === "admin") {
-    const mods = (await db.from("profiles").select("id, username").eq("role", "moderator")).data || [];
-    const eds = new Set(((await db.from("page_editors").select("user_id").eq("page_slug", slug)).data || []).map(e => e.user_id));
-    editors = [h("h3", "", "Moderatoren mit Bearbeitungsrecht"), mods.length ? h("div", "", ...mods.map(m => check(m.username, eds.has(m.id), async on => {
-      const { error } = on ? await db.from("page_editors").insert({ page_slug: slug, user_id: m.id }) : await db.from("page_editors").delete().eq("page_slug", slug).eq("user_id", m.id);
-      say(error ? error.message : "Berechtigung gespeichert.");
-    }))) : h("p", "muted", "Es gibt noch keine Moderatoren (Rolle im Reiter Nutzer vergeben).")];
-  }
-  box.replaceChildren(btn("← Alle Seiten", adminOpen, "ghost"), link(pg.route || "#/c/" + slug, "Vorschau", "inl"), dl,
-    h("h3", "", "Kachel"), field("Titel", input(pg.title, v => pg.title = v)), field("Kurzbeschreibung", input(pg.descr, v => pg.descr = v)),
-    field("Symbol", select(LOGOS.map(l => [l, l]), pg.logo, v => pg.logo = v)),
-    field("Bereich im Verzeichnis", select(GROUPS.map(g => [g, g]), pg.grp, v => pg.grp = v)),
-    field("Gruppe (leer lassen für eine einzelne Kachel)", stackIn),
-    check("Veröffentlicht (sonst Entwurf)", pg.published, v => pg.published = v), ...editors,
-    ...(pg.custom ? [h("h3", "", "Inhalte"), blocksUI(pg, quizOpts)] : [h("p", "muted", "Das ist eine System-Seite, nur die Kachel ist bearbeitbar.")]),
-    btn("Speichern", async () => {
-      const stack = stackText.trim() || null;
-      if (stack) {
-        const { count } = await db.from("site_pages").select("slug", { count: "exact", head: true }).eq("grp", pg.grp).eq("stack", stack).neq("slug", slug);
-        if ((count || 0) >= 4) return say("Eine Gruppe kann höchstens 4 Kacheln enthalten.");
-      }
-      const upd = { title: pg.title, descr: pg.descr, logo: pg.logo, grp: pg.grp, stack, published: pg.published };
-      if (pg.custom) upd.blocks = pg.blocks;
-      const { error } = await db.from("site_pages").update(upd).eq("slug", slug);
-      say(error ? error.message : "Seite gespeichert.");
-    }));
-}
-
-async function tabQuiz(box) {
-  const { data, error } = await db.from("quizzes").select("slug, title, position").order("position").order("title");
-  if (error) return say(error.message);
-  const ns = h("input"), nt = h("input");
-  const reorder = async () => { const { error } = await db.rpc("reorder_quizzes", { p_slugs: data.map(z => z.slug) }); if (error) say(error.message); adminOpen(); };
-  box.replaceChildren(h("ul", "", ...data.map((z, k) => h("li", "arow", h("span", "", z.title), h("small", "muted", z.slug),
-    btn("↑", () => { move(data, k, -1); reorder(); }, "ghost sm"), btn("↓", () => { move(data, k, 1); reorder(); }, "ghost sm"),
-    btn("Bearbeiten", () => editQuiz(box, z.slug, false), "sm"), link("#/quiz/" + z.slug, "Spielen", "inl"), link("#/quiz/" + z.slug + "/ergebnis", "Ergebnisse", "inl"),
-    ...(ME.role === "admin" ? [btn("Löschen", async () => { if (!confirm("Quiz samt Antworten löschen?")) return; const { error } = await db.rpc("delete_quiz", { p_slug: z.slug }); say(error ? error.message : "Gelöscht."); adminOpen(); }, "ghost sm")] : [])))),
-    h("h3", "", "Neues Quiz"), field("Kurzname (a-z, 0-9, Bindestrich)", ns), field("Titel", nt),
-    btn("Anlegen", () => { if (!ns.value || !nt.value) return say("Kurzname und Titel angeben."); editQuiz(box, ns.value.trim(), true, nt.value.trim()); }));
-}
-
-async function editQuiz(box, slug, isNew, newTitle, mine) {
-  let title = newTitle || "", Q = [];
-  if (!isNew) {
-    const [{ data: z }, { data: qs, error }] = await Promise.all([db.from("quizzes").select("title").eq("slug", slug).single(),
-      db.from("quiz_questions").select("id, q, options, correct, explanation").eq("quiz_slug", slug).order("position")]);
-    if (error) return say(error.message);
-    title = z.title; Q = qs;
-  } else Q = [{ q: "", options: ["", "", "", ""], correct: 0, explanation: "" }];
-  const list = h("div"), paint = () => list.replaceChildren(...Q.map(card));
-  const card = (q, qi) => {
-    const c = h("div", "bcard", head("Frage " + (qi + 1), Q, qi, paint), field("Frage", input(q.q, v => q.q = v)));
-    q.options.forEach((o, k) => {
-      const r = h("input"); r.type = "radio"; r.name = "c" + qi; r.checked = q.correct === k; r.title = "richtige Antwort"; r.onchange = () => q.correct = k;
-      c.append(h("div", "orow", r, input(o, v => q.options[k] = v), q.options.length > 2 ? btn("✕", () => { q.options.splice(k, 1); q.correct = q.correct === k ? 0 : q.correct > k ? q.correct - 1 : q.correct; paint(); }, "ghost sm") : ""));
-    });
-    c.append(btn("+ Antwort", () => { if (q.options.length < 6) { q.options.push(""); paint(); } }, "ghost sm"), field("Erklärung (nach der Antwort sichtbar)", input(q.explanation, v => q.explanation = v)));
-    return c;
-  };
-  paint();
-  box.replaceChildren(btn("← Zurück", mine ? loadCenter : adminOpen, "ghost"), h("h3", "", mine ? "" : slug), field("Titel", input(title, v => title = v)),
-    list,
-    btn("+ Frage", () => { Q.push({ q: "", options: ["", "", "", ""], correct: 0, explanation: "" }); paint(); }, "ghost"),
-    btn("Speichern", async () => {
-      if (Q.some(x => !x.q.trim() || x.options.some(o => !o.trim()))) return say("Alle Fragen und Antworten müssen ausgefüllt sein.");
-      const { data: ns, error } = await db.rpc(mine ? "save_my_quiz" : "save_quiz", { p_slug: slug, p_title: title, p_questions: Q.map(x => ({ id: x.id || "", q: x.q.trim(), options: x.options.map(o => o.trim()), correct: x.correct, explanation: x.explanation || "" })) });
-      say(error ? error.message : "Quiz gespeichert."); if (!error && isNew) editQuiz(box, (typeof ns === "string" && ns) || slug, false, "", mine);
-    }));
 }
 
 const GROUP_ORDER = [["admin", "Admins"], ["moderator", "Moderatoren"], ["stammgast", "Stammgäste"], ["mitglied", "Mitschüler"], ["neuling", "Neulinge"], ["gesperrt", "Gesperrt"]];

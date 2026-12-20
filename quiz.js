@@ -11,6 +11,7 @@ const guestId = () => {
 
 function quizPlay(slug) {
   const box = h("div", "", h("p", "muted", "Lädt …"));
+  box.dataset.radar = "Quiz";
   let data, i = 0, score = 0;
   const ask = () => {
     const qs = data.questions;
@@ -36,6 +37,7 @@ function quizPlay(slug) {
   db.rpc("get_quiz", { p_slug: slug }).then(({ data: d, error }) => {
     if (error || !d) return box.replaceChildren(h("p", "", "Quiz nicht gefunden."));
     data = d;
+    box.dataset.radar = "Quiz (" + d.title + ")";
     const hint = window.ME ? "" : "Als Gast zählst du in der Auswertung mit, aber nicht im Ranking.";
     box.before(h("h3", "", d.title), ...(window.ME ? [] : [h("p", "muted", hint, " ", link("#/", "Anmelden", "inl"))]));
     ask();
@@ -45,6 +47,7 @@ function quizPlay(slug) {
 
 function quizResults(slug) {
   const box = h("div", "res");
+  box.dataset.radar = "Live-Auswertung";
   const paint = d => {
     const rank = h("ol", "rank", ...d.ranking.map(r => {
       const av = h("div", "mini");

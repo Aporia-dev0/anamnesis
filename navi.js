@@ -9,7 +9,7 @@ function dpad() {
   const wrap = h("div", "dpad"), svg = sv("svg", { viewBox: "0 0 100 100", class: "dpadbg" });
   svg.append(sv("path", { d: "M33 3h34v30h30v34H67v30H33V67H3V33h30z" }));
   const key = (cls, label, glyph, fn) => { const b = h("button", "dk " + cls, glyph); b.title = label; b.setAttribute("aria-label", label); b.onclick = fn; return b; };
-  wrap.append(svg, key("up", "Seite hoch", "▲", () => scrollBy({ top: -innerHeight * 0.8, behavior: "smooth" })), key("down", "Seite runter", "▼", () => scrollBy({ top: innerHeight * 0.8, behavior: "smooth" })),
+  wrap.append(svg, key("up", "Zur vorherigen Überschrift", "▲", () => jump(-1)), key("down", "Zur nächsten Überschrift", "▼", () => jump(1)),
     key("left", "Zurück", "◀", () => history.back()), key("right", "Vor", "▶", () => history.forward()),
     key("mid", "Zum Dashboard", "◆", () => { location.hash = "#/"; scrollTo({ top: 0, behavior: "smooth" }); }));
   return wrap;
@@ -20,28 +20,40 @@ function upArrow() {
   svg.append(sv("circle", { cx: 28, cy: 28, r: 23, class: "uatrack" }), bar, sv("path", { d: "M19 32l9-9 9 9M19 40l9-9 9 9", class: "uaarrow" }));
   const b = h("button", "uparrow"); b.title = "Nach oben"; b.setAttribute("aria-label", "Nach oben"); b.append(svg);
   b.onclick = () => scrollTo({ top: 0, behavior: "smooth" });
-  b._upd = () => { bar.setAttribute("stroke-dasharray", scrollProgress() * C + " " + C); b.classList.toggle("show", scrollY > 320); };
+  b._upd = () => { bar.setAttribute("stroke-dasharray", scrollProgress() * C + " " + C); b.classList.toggle("show", scrollY > 100); };
   b._upd();
   return b;
 }
 
+const radarMark = (el, t) => (el.dataset.radar = t, el);
+const BIG = ".pagecard h1, .pagecard .cms-h, .pagecard .cms-box h3, main h4.grp, main h3.sec, #userview .stage h3, #adminview .pt";
+function navItems() {
+  const bad = e => e.closest("[data-radar], .res, .rq, .tip, dialog, .me, .bcard");
+  const big = [...document.querySelectorAll(BIG)].filter(e => e.getClientRects().length && e.textContent.trim() && !bad(e)).map(e => ({ el: e, big: true, label: e.textContent.trim().slice(0, 32) }));
+  const small = [...document.querySelectorAll("main [data-radar]")].filter(e => e.getClientRects().length).map(e => ({ el: e, big: false, label: e.dataset.radar.slice(0, 40) }));
+  return [...big, ...small].sort((a, b) => (a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING) ? -1 : 1).slice(0, 24);
+}
+const goTo = el => scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + scrollY - 80), behavior: "smooth" });
+function jump(dir) {
+  const items = navItems(), tops = items.map(x => x.el.getBoundingClientRect().top - 80);
+  if (dir < 0) { const k = tops.findLastIndex(t => t < -8); return k >= 0 ? goTo(items[k].el) : scrollTo({ top: 0, behavior: "smooth" }); }
+  const k = tops.findIndex(t => t > 8);
+  return k >= 0 ? goTo(items[k].el) : scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
+}
+
 function radarBuild() {
   if (navGet() !== "radar") return;
-  const heads = [...document.querySelectorAll("main :is(h1,h2,h3,h4)")].filter(e => e.getClientRects().length && e.textContent.trim() && !e.closest(".me, dialog, .bcard")).slice(0, 14);
-  const sig = heads.map(e => e.textContent.trim()).join("|");
-  if (sig === radarSig) return;
-  radarSig = sig; navRadar.replaceChildren(); navRadar._heads = heads; navRadar.hidden = heads.length < 2;
-  if (heads.length < 2) return;
+  const items = navItems(), sig = items.map(x => (x.big ? "B" : "s") + x.label).join("|"), stale = (navRadar._items || []).some(x => !x.el.isConnected);
+  if (sig === radarSig && !stale) return;
+  radarSig = sig; navRadar.replaceChildren(); navRadar._items = items; navRadar.hidden = items.length < 2;
+  if (items.length < 2) return;
   navRadar.append(h("div", "rline", h("i")));
-  heads.forEach(e => {
-    const label = e.textContent.trim().slice(0, 32), b = h("button", "rdot", h("span", "rlabel", label));
-    b.setAttribute("aria-label", label); b.onclick = () => e.scrollIntoView({ behavior: "smooth", block: "start" }); navRadar.append(b);
-  });
+  items.forEach(x => { const b = h("button", "rdot" + (x.big ? "" : " s"), h("span", "rlabel", x.label)); b.setAttribute("aria-label", x.label); b.onclick = () => goTo(x.el); navRadar.append(b); });
   radarSpy();
 }
 function radarSpy() {
-  const heads = navRadar._heads || []; let a = 0;
-  heads.forEach((e, k) => { if (e.getBoundingClientRect().top <= innerHeight * 0.35) a = k; });
+  const items = navRadar._items || []; let a = 0;
+  items.forEach((x, k) => { if (x.el.getBoundingClientRect().top <= innerHeight * 0.35) a = k; });
   navRadar.querySelectorAll(".rdot").forEach((d, k) => d.classList.toggle("on", k === a));
   const f = navRadar.querySelector(".rline i"); if (f) f.style.height = scrollProgress() * 100 + "%";
 }
@@ -72,7 +84,7 @@ function navInit() {
   document.body.append(navDock, navRadar);
   addEventListener("scroll", () => { if (scrollQueued) return; scrollQueued = true; requestAnimationFrame(() => { scrollQueued = false; onNavScroll(); }); }, { passive: true });
   document.addEventListener("click", e => { const p = navDock.querySelector(".navpop"); if (p && !e.target.closest(".navdock")) p.hidden = true; });
-  let t; new MutationObserver(() => { clearTimeout(t); t = setTimeout(radarBuild, 300); }).observe(document.querySelector("main"), { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+  let t; new MutationObserver(() => { clearTimeout(t); t = setTimeout(radarBuild, 300); }).observe(document.querySelector("main"), { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "data-radar"] });
   navRender();
 }
 addEventListener("DOMContentLoaded", navInit);
@@ -106,7 +118,7 @@ function startTour() {
     const s = steps[i], e = document.querySelector(s.sel);
     e.scrollIntoView({ block: "center" });
     tip.replaceChildren(h("small", "", (i + 1) + " / " + steps.length), h("h3", "", s.title), h("p", "", s.text),
-      h("div", "", btn(i < steps.length - 1 ? "Weiter" : "Fertig", () => { if (i < steps.length - 1) { i++; show(); } else end(); }), btn("Überspringen", end, "ghost")));
+      h("div", "tipbtns", ...(i > 0 ? [btn("←", () => { i--; show(); }, "ghost sm back")] : []), btn(i < steps.length - 1 ? "Weiter" : "Fertig", () => { if (i < steps.length - 1) { i++; show(); } else end(); }), btn("Überspringen", end, "ghost")));
     setTimeout(place, 60);
   }
   addEventListener("resize", place); addEventListener("keydown", key);

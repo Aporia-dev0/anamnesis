@@ -65,6 +65,7 @@ document.getElementById("pencil").onclick = async () => {
     avatarGrid(f.avatar, k => { f.avatar = k; refresh(); }), sw,
     field("Effekt", select([["", "Kein Effekt"], ["puls", "Pulsieren"], ["dreh", "Rotierend"], ["glanz", "Glanz"]], f.fx || "", v => { f.fx = v || null; refresh(); })),
     check("Farbschema auch auf der Website nutzen", f.theme, v => f.theme = v),
+    field("Navigationshilfe (gilt für dieses Gerät)", select(NAVMODES, navGet(), v => navSet(v))),
     motBox, h("h4", "grp", "Kontakt (optional)"), phoneBox, emailBox, err);
   refresh();
   dlg("Profil bearbeiten", body, async () => {

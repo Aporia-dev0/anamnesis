@@ -42,6 +42,17 @@ async function tabCodes(box) {
   load();
 }
 
+function groupInput(value, sugg, onSave) {
+  const wrap = h("div", "ginput"), i = h("input"), pop = h("div", "gpop");
+  i.value = value || ""; i.placeholder = "Gruppe"; i.maxLength = 40; pop.hidden = true;
+  const fill = () => { pop.replaceChildren(...sugg().filter(s => s !== i.value.trim()).map(s => { const b = h("button", "ghost sm", s); b.onmousedown = e => { e.preventDefault(); i.value = s; pop.hidden = true; onSave(s); }; return b; })); pop.hidden = !pop.children.length; };
+  i.onfocus = fill; i.oninput = fill;
+  i.onblur = () => { pop.hidden = true; if (i.value.trim() !== (value || "")) onSave(i.value.trim()); };
+  i.onkeydown = e => { if (e.key === "Enter") i.blur(); };
+  wrap.append(i, pop);
+  return wrap;
+}
+
 async function tabPages(box) {
   const [r1, r2] = await Promise.all([
     db.from("site_pages").select("slug, title, grp, stack, position, published, custom, route").neq("slug", "ideen").order("position"),
@@ -53,7 +64,15 @@ async function tabPages(box) {
   const renumber = async list => { await Promise.all(list.map((p, i) => db.from("site_pages").update({ position: i }).eq("slug", p.slug))); adminOpen(); };
   const out = groups.flatMap(g => {
     const list = pages.filter(p => p.grp === g);
-    return list.length ? [h("h4", "grp", g), h("ul", "", ...list.map((p, i) => h("li", "arow", h("span", "", p.title + (p.published ? "" : " (Entwurf)")), h("small", "muted", p.stack ? "Stapel: " + p.stack : ""),
+    const stacks = () => [...new Set(list.map(x => x.stack).filter(Boolean))].sort();
+    const setStack = async (p, name) => {
+      name = name || null;
+      if (name && pages.filter(x => x.grp === p.grp && x.stack === name && x.slug !== p.slug).length >= 4) { say("Eine Gruppe kann höchstens 4 Kacheln enthalten."); return adminOpen(); }
+      const { error } = await db.from("site_pages").update({ stack: name }).eq("slug", p.slug);
+      say(error ? error.message : name ? "Gruppe gesetzt." : "Gruppe entfernt."); adminOpen();
+    };
+    return list.length ? [h("h4", "grp", g), h("ul", "", ...list.map((p, i) => h("li", "arow", h("span", "", p.title + (p.published ? "" : " (Entwurf)")),
+      ...(admin || mine.has(p.slug) ? [groupInput(p.stack, stacks, v => setStack(p, v))] : [h("small", "muted", p.stack || "")]),
       ...(admin ? [btn("↑", () => { move(list, i, -1); renumber(list); }, "ghost sm"), btn("↓", () => { move(list, i, 1); renumber(list); }, "ghost sm")] : []),
       ...(admin || mine.has(p.slug) ? [btn("Bearbeiten", () => editPage(box, p.slug), "sm")] : []),
       link(p.route || "#/c/" + p.slug, "Öffnen", "inl"),
@@ -70,14 +89,14 @@ async function tabPages(box) {
 
 async function editPage(box, slug) {
   const [{ data: pg, error }, { data: qz }, { data: st }] = await Promise.all([db.from("site_pages").select("*").eq("slug", slug).single(),
-    db.from("quizzes").select("slug, title"), db.from("site_pages").select("stack")]);
+    db.from("quizzes").select("slug, title"), db.from("site_pages").select("stack, grp")]);
   if (error) return say(error.message);
   if (!Array.isArray(pg.blocks)) pg.blocks = [];
   let stackText = pg.stack || "";
   const quizOpts = (qz || []).map(z => [z.slug, z.title]);
   const dl = h("datalist"); dl.id = "stacklist";
   [...new Set((st || []).map(x => x.stack).filter(Boolean))].forEach(x => { const o = h("option"); o.value = x; dl.append(o); });
-  const stackIn = input(stackText, v => stackText = v); stackIn.setAttribute("list", "stacklist");
+  const sugg = () => [...new Set((st || []).filter(x => x.grp === pg.grp).map(x => x.stack).filter(Boolean))].sort(), stackIn = groupInput(stackText, sugg, v => stackText = v);
   let editors = [];
   if (ME.role === "admin") {
     const mods = (await db.from("profiles").select("id, username").eq("role", "moderator")).data || [];
@@ -91,14 +110,14 @@ async function editPage(box, slug) {
     h("h3", "", "Kachel"), field("Titel", input(pg.title, v => pg.title = v)), field("Kurzbeschreibung", input(pg.descr, v => pg.descr = v)),
     field("Symbol", select(LOGOS.map(l => [l, l]), pg.logo, v => pg.logo = v)),
     field("Bereich im Verzeichnis", select(GROUPS.map(g => [g, g]), pg.grp, v => pg.grp = v)),
-    field("Stapel (Seiten mit gleichem Namen im selben Bereich bilden einen Stapel, höchstens 4)", stackIn),
+    field("Gruppe (leer lassen für eine einzelne Kachel)", stackIn),
     check("Veröffentlicht (sonst Entwurf)", pg.published, v => pg.published = v), ...editors,
     ...(pg.custom ? [h("h3", "", "Inhalte"), blocksUI(pg, quizOpts)] : [h("p", "muted", "Das ist eine System-Seite, nur die Kachel ist bearbeitbar.")]),
     btn("Speichern", async () => {
       const stack = stackText.trim() || null;
       if (stack) {
         const { count } = await db.from("site_pages").select("slug", { count: "exact", head: true }).eq("grp", pg.grp).eq("stack", stack).neq("slug", slug);
-        if ((count || 0) >= 4) return say("Ein Stapel kann höchstens 4 Kacheln enthalten.");
+        if ((count || 0) >= 4) return say("Eine Gruppe kann höchstens 4 Kacheln enthalten.");
       }
       const upd = { title: pg.title, descr: pg.descr, logo: pg.logo, grp: pg.grp, stack, published: pg.published };
       if (pg.custom) upd.blocks = pg.blocks;

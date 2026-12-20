@@ -22,10 +22,14 @@ const tileEl = p => {
 };
 function stackEl(name, items) {
   const n = Math.min(items.length, 4), fan = h("div", "fan");
-  fan.style.setProperty("--n", n);
   items.slice(0, 4).forEach((p, i) => { const t = tileEl(p); t.style.setProperty("--i", i); fan.append(t); });
-  const st = h("div", "stack", h("div", "stackhead", h("span", "", "STAPEL · " + name), h("b", "", String(n))), fan);
-  st.style.gridColumn = "span " + n;
+  const st = h("div", "stack", fan, h("span", "stackname", name + " · " + n));
+  st.style.setProperty("--n", n);
+  st.addEventListener("pointerenter", () => {
+    if (matchMedia("(max-width:700px)").matches) return;
+    const box = st.parentElement.getBoundingClientRect(), r = st.getBoundingClientRect(), gap = parseFloat(getComputedStyle(document.documentElement).fontSize) * 0.6;
+    st.classList.toggle("left", r.left + n * r.width + (n - 1) * gap > box.right + 2);
+  });
   st.addEventListener("click", e => { if (matchMedia("(hover: none)").matches && !st.classList.contains("open")) { e.preventDefault(); st.classList.add("open"); } });
   return st;
 }

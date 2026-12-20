@@ -1,8 +1,9 @@
-const missing = ["PAGES", "applyRoute", "setAvatar", "AV", "quizPlay", "renderBlocks", "archivUebersicht", "profilPage", "loadCommunity", "loadCenter", "BADGES", "karteikasten", "tabKarten", "skripteUebersicht", "tabSkripte", "COLORS", "applyTheme", "adminOpen", "renderExtra", "uploadMedia", "renderExtra2", "navSet", "startTour"].filter(n => { try { return typeof eval(n) === "undefined"; } catch { return true; } });
+const missing = ["PAGES", "applyRoute", "setAvatar", "AV", "quizPlay", "renderBlocks", "archivUebersicht", "profilPage", "loadCommunity", "loadCenter", "BADGES", "karteikasten", "tabKarten", "skripteUebersicht", "tabSkripte", "COLORS", "applyTheme", "adminOpen", "renderExtra", "uploadMedia", "renderExtra2", "navSet", "startTour", "buildLanding", "radarLabel"].filter(n => { try { return typeof eval(n) === "undefined"; } catch { return true; } });
 if (missing.length) {
-  document.getElementById("msg").textContent = "Es fehlen Dateien auf GitHub (icons.js, inhalt.js, labor.js, seiten.js, quiz.js, cms.js, archiv.js, gamify.js, karten.js, skripte.js, bausteine.js, bausteine2.js, navi.js, community.js oder admin.js). Bitte hochladen und neu laden.";
+  document.getElementById("msg").textContent = "Es fehlen Dateien auf GitHub (icons.js, inhalt.js, labor.js, seiten.js, quiz.js, cms.js, archiv.js, gamify.js, karten.js, skripte.js, bausteine.js, bausteine2.js, landing.js, navi.js, community.js oder admin.js). Bitte hochladen und neu laden.";
   throw new Error("Fehlend: " + missing.join(", "));
 }
+let authOpen = false;
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
 const say = text => $("msg").textContent = text;
@@ -69,7 +70,10 @@ async function render() {
   applyTheme(window.ME);
   if (applyRoute()) { document.body.classList.add("sub"); $("logout").hidden = !session; $("helpbtn").hidden = !session; $("switch").hidden = true; $("logintop").hidden = !!session; return; }
   document.body.classList.remove("sub");
-  $("auth").hidden = !!session;
+  $("auth").hidden = !!session || !authOpen;
+  $("landing").hidden = !!session || authOpen;
+  $("logintop").hidden = !!session || authOpen;
+  if (!session && !authOpen) buildLanding();
   $("logout").hidden = !session; $("helpbtn").hidden = !session;
   $("userview").hidden = !session;
   $("adminview").hidden = true;
@@ -126,6 +130,7 @@ $("redeem").onclick = async () => {
   say(error ? error.message : data ? "Freigeschaltet." : "Dieser Code ist ungültig oder schon benutzt.");
   render();
 };
-$("logintop").onclick = () => { location.hash = ""; render(); };
-$("logout").onclick = async () => { await db.auth.signOut(); say(""); render(); };
+$("logintop").onclick = () => { authOpen = true; location.hash = ""; render(); };
+$("backland").onclick = () => { authOpen = false; render(); };
+$("logout").onclick = async () => { authOpen = false; await db.auth.signOut(); say(""); render(); };
 render();

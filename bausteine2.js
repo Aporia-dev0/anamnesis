@@ -68,11 +68,11 @@ function renderExtra2(b) {
   switch (b.type) {
     case "video": {
       if (!ytId(b.url)) return [h("p", "muted", "Kein gültiger YouTube-Link.")];
-      return [...(b.title ? [h("h3", "", b.title)] : []), radarMark(h("div", "vbox", ytFrame(b)), "Video")];
+      return [...(b.title ? [h("h3", "", b.title)] : []), radarMark(h("div", "vbox", ytFrame(b)), radarLabel("Video", b.title))];
     }
     case "videoside": {
       if (!ytId(b.url)) return [h("p", "muted", "Kein gültiger YouTube-Link.")];
-      return sideBox(radarMark(h("div", "vbox small", ytFrame(b)), "Video"), [...(b.title ? [h("h3", "", b.title)] : []), ...paras(b.text)], b.side === "rechts" ? "rechts" : "links");
+      return sideBox(radarMark(h("div", "vbox small", ytFrame(b)), radarLabel("Video", b.title)), [...(b.title ? [h("h3", "", b.title)] : []), ...paras(b.text)], b.side === "rechts" ? "rechts" : "links");
     }
     case "countdown": return sideBox(makeCountdown(b), paras(b.text), b.pos || "voll");
     case "flip": return [h("div", "flips", ...(b.items || []).map(x => { const f = h("div", "flip", h("div", "fin", h("div", "ff", h("b", "", x.term || ""), h("small", "", "Fachbegriff")), h("div", "fb", x.def || ""))); f.tabIndex = 0; f.onclick = () => f.classList.toggle("on"); return f; }))];
@@ -82,7 +82,7 @@ function renderExtra2(b) {
       const bar = h("div", "bar", h("i")), cnt = h("small", "muted"), upd = () => { const n = st.filter(Boolean).length; bar.firstChild.style.width = items.length ? n / items.length * 100 + "%" : "0"; cnt.textContent = n + " / " + items.length; };
       const rows = items.map((x, i) => { const c = h("input"); c.type = "checkbox"; c.checked = !!st[i]; c.onchange = () => { st[i] = c.checked; try { localStorage.setItem(key, JSON.stringify(st)); } catch {} upd(); }; return h("label", "chk2", c, x.text || ""); });
       upd();
-      return [radarMark(h("div", "checklist", ...(b.title ? [h("h3", "", b.title)] : []), bar, cnt, ...rows), "Checkliste")];
+      return [radarMark(h("div", "checklist", ...(b.title ? [h("h3", "", b.title)] : []), bar, cnt, ...rows), radarLabel("Checkliste", b.title))];
     }
     case "download": {
       if (!httpsOnly(b.url)) return [];

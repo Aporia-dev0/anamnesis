@@ -1,6 +1,6 @@
 // Navigationshilfen (Steuerkreuz, Nach-oben-Pfeil, Kapitel-Radar) und Rundgang
 const NAVMODES = [["kreuz", "Steuerkreuz"], ["pfeil", "Nach-oben-Pfeil"], ["radar", "Kapitel-Radar"], ["aus", "Aus"]];
-const navGet = () => { try { const m = localStorage.getItem("anamnesis_nav"); return NAVMODES.some(x => x[0] === m) ? m : "kreuz"; } catch { return "kreuz"; } };
+const navGet = () => { try { const m = localStorage.getItem("anamnesis_nav"); return NAVMODES.some(x => x[0] === m) ? m : "pfeil"; } catch { return "pfeil"; } };
 let navDock, navRadar, radarSig = "", scrollQueued = false;
 const scrollProgress = () => { const max = document.documentElement.scrollHeight - innerHeight; return max > 0 ? Math.min(1, scrollY / max) : 0; };
 function navSet(m) { try { localStorage.setItem("anamnesis_nav", m); } catch {} radarSig = ""; navRender(); }
@@ -25,6 +25,7 @@ function upArrow() {
   return b;
 }
 
+const radarLabel = (base, t) => t ? base + " (" + t + ")" : base;
 const radarMark = (el, t) => (el.dataset.radar = t, el);
 const BIG = ".pagecard h1, .pagecard .cms-h, .pagecard .cms-box h3, main h4.grp, main h3.sec, #userview .stage h3, #adminview .pt";
 function navItems() {

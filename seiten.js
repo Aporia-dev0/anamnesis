@@ -24,7 +24,7 @@ const tileEl = p => {
 function stackEl(name, items) {
   const n = Math.min(items.length, 4), fan = h("div", "fan");
   items.slice(0, 4).forEach((p, i) => { const t = tileEl(p); t.style.setProperty("--i", i); fan.append(t); });
-  const st = h("div", "stack", fan, h("span", "stackname", name + " · " + n));
+  const st = h("div", "stack", fan, h("span", "stackname", h("b", "", name), Object.assign(h("span", "cnt", String(n)), { title: n + " Kacheln" })));
   st.style.setProperty("--n", n);
   st.addEventListener("pointerenter", () => {
     if (matchMedia("(max-width:700px)").matches) return;

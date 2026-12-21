@@ -18,13 +18,13 @@ const badgeIcon = (b, on) => { const d = h("div", "bdg" + (on ? " on" : "")); d.
 const badgeMini = id => { const b = BADGES.find(x => x.id === id); return b ? badgeIcon(b, true) : h("span"); };
 
 async function renderMyBadges() {
-  const { data } = await db.from("user_badges").select("badge, earned_at, pinned").order("earned_at");
+  const [{ data }, { data: pr }] = await Promise.all([db.from("user_badges").select("badge, earned_at, pinned").order("earned_at"), db.from("profiles").select("pinned_cards").eq("id", ME.id).single()]);
   db.rpc("my_results").then(({ data: r }) => { document.getElementById("qcount").textContent = (r || []).length; });
-  const all = data || [], pins = all.filter(x => x.pinned), show = (pins.length ? pins : all.slice(-5)).slice(0, 5);
-  document.getElementById("badges").replaceChildren(...Array.from({ length: 5 }, (_, i) => {
-    const b = show[i] && BADGES.find(y => y.id === show[i].badge);
-    return b ? badgeIcon(b, true) : h("div", "bdg");
-  }));
+  const ids = (pr && pr.pinned_cards) || [], cd = ids.length ? (await db.from("cards").select("id, card_decks(logo)").in("id", ids)).data || [] : [];
+  const all = data || [], pins = all.filter(x => x.pinned).map(x => BADGES.find(y => y.id === x.badge)).filter(Boolean).map(b => badgeIcon(b, true));
+  const items = [...pins, ...cd.map(c => legendMini({ logo: c.card_decks && c.card_decks.logo }))];
+  const show = (items.length ? items : all.slice(-5).map(x => BADGES.find(y => y.id === x.badge)).filter(Boolean).map(b => badgeIcon(b, true))).slice(0, 5);
+  document.getElementById("badges").replaceChildren(...Array.from({ length: 5 }, (_, i) => show[i] || h("div", "bdg")));
 }
 
 async function decorateScores(root) {
@@ -72,31 +72,42 @@ async function loadCenter() {
   const pane = document.getElementById("pane-center");
   if (window.ME.role === "neuling") return pane.replaceChildren(h("p", "muted", "Das Center ist nach der Freischaltung verfügbar."));
   pane.replaceChildren(h("p", "muted", "Lädt …"));
-  const [{ data: st }, { data: mb }, { data: mq }, { data: pr }] = await Promise.all([db.rpc("my_stats"), db.from("user_badges").select("badge, earned_at, pinned"),
-    db.rpc("my_quizzes"), db.from("profiles").select("xp").eq("id", ME.id).single()]);
+  const [{ data: st }, { data: mb }, { data: mq }, { data: pr }, { data: lc }] = await Promise.all([db.rpc("my_stats"), db.from("user_badges").select("badge, earned_at, pinned"),
+    db.rpc("my_quizzes"), db.from("profiles").select("xp, pinned_cards").eq("id", ME.id).single(), db.from("user_cards").select("card_id, cards!inner(id, question, rarity, card_decks(logo, title))").eq("cards.rarity", "legendary")]);
   const xp = pr ? pr.xp : 0; ME.xp = xp; document.getElementById("xp").textContent = xp;
   const row = (label, played, correct) => h("div", "srow", h("span", "", label), h("b", "", played ? "✔️ " + correct + " | " + played + (correct === played ? " 🔥" : "") : "–"));
   const g = (st && st.games) || {}, q = (st && st.quiz) || { answered: 0, correct: 0 };
   const hud = h("section", "panel hud", ring(xp), h("div", "hinfo", h("h3", "", "Gamification-Center"), h("div", "", h("b", "bigxp", xp + " XP")), h("small", "muted", (xp % 100) + " / 100 XP bis LVL " + (level(xp) + 1))), 
     h("div", "stats", row("Quiz", q.answered, q.correct), row("Vitalzeichen-Monitor", (g.monitor || {}).played, (g.monitor || {}).correct),
       row("Fallspiel", (g.fallspiel || {}).played, (g.fallspiel || {}).correct), row("Fachbegriff-Duell", (g.duell || {}).played, (g.duell || {}).correct)));
-  const owned = new Map((mb || []).map(x => [x.badge, x])), pins = new Set((mb || []).filter(x => x.pinned).map(x => x.badge));
+  const owned = new Map((mb || []).map(x => [x.badge, x])), pins = new Set((mb || []).filter(x => x.pinned).map(x => x.badge)), cpins = new Set((pr && pr.pinned_cards) || []);
   const cnt = h("small", "muted"), cab = h("div", "trophies");
   const paint = () => {
-    cnt.textContent = pins.size + " / 5 im Profil";
+    cnt.textContent = (pins.size + cpins.size) + " / 5 im Profil";
     cab.replaceChildren(...BADGES.map(b => {
       const own = owned.has(b.id), t = h("button", "trophy" + (own ? " on" : "") + (pins.has(b.id) ? " pin" : ""), badgeIcon(b, own), h("b", "", b.name), h("small", "", b.desc));
       t.onclick = async () => {
         if (!own) return;
-        if (pins.has(b.id)) pins.delete(b.id); else { if (pins.size >= 5) return toast("Höchstens 5 Badges im Profil"); pins.add(b.id); }
-        const { error } = await db.rpc("set_pinned_badges", { p_badges: [...pins] });
+        if (pins.has(b.id)) pins.delete(b.id); else { if (pins.size + cpins.size >= 5) return toast("Höchstens 5 im Profil"); pins.add(b.id); }
+        const { error } = await db.rpc("set_pinned_badges", { p_badges: [...pins], p_cards: [...cpins] });
         if (error) toast(error.message);
         paint(); renderMyBadges();
       };
       return t;
     }));
   };
+  const lcab = h("div", "trophies"), paintL = () => lcab.replaceChildren(...(lc || []).map(x => {
+    const c = x.cards, on = cpins.has(c.id), t = h("button", "trophy on" + (on ? " pin" : ""), legendMini({ logo: c.card_decks && c.card_decks.logo }), h("b", "", (c.card_decks || {}).title || "Karte"), h("small", "", c.question));
+    t.onclick = async () => {
+      if (on) cpins.delete(c.id); else { if (pins.size + cpins.size >= 5) return toast("Höchstens 5 im Profil"); cpins.add(c.id); }
+      const { error } = await db.rpc("set_pinned_badges", { p_badges: [...pins], p_cards: [...cpins] });
+      if (error) toast(error.message);
+      paint(); paintL(); renderMyBadges();
+    };
+    return t;
+  }));
   paint();
+  paintL();
   const mine = mq || [], nb = btn("+ Neues Quiz", () => editQuiz(pane, "", true, "Mein Quiz", true), "ghost");
   nb.disabled = mine.length >= 3;
   const qsec = h("section", "panel", h("h3", "", "Meine Quizze · " + mine.length + " / 3"), ...mine.map(z => h("div", "qrow",
@@ -104,5 +115,5 @@ async function loadCenter() {
     h("span", "", link("#/quiz/" + z.slug, "Starten", "btn sm"), link("#/quiz/" + z.slug + "/ergebnis", "Ergebnisse", "btn ghost sm"),
       btn("Bearbeiten", () => editQuiz(pane, z.slug, false, "", true), "ghost sm"),
       btn("Löschen", async () => { if (!confirm("Quiz „" + z.title + "“ samt Antworten löschen?")) return; const { error } = await db.rpc("delete_my_quiz", { p_slug: z.slug }); say(error ? error.message : "Quiz gelöscht."); loadCenter(); }, "ghost sm")))), nb);
-  pane.replaceChildren(hud, h("section", "panel", h("h3", "", "Badges und Trophäen "), cnt, cab), qsec);
+  pane.replaceChildren(hud, h("section", "panel", h("h3", "", "Badges und Trophäen "), cnt, cab), ...(lc && lc.length ? [h("section", "panel", h("h3", "", "Legendäre Karten"), lcab)] : []), qsec);
 }

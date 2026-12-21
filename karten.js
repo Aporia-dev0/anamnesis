@@ -1,6 +1,8 @@
 // Sammelkarten: Deck-Übersicht, Karten mit Aufdeck-Effekt, Admin-Editor
 const RARITY = { common: ["●", "Gewöhnlich"], rare: ["◆", "Selten"], epic: ["★", "Episch"], legendary: ["✦", "Legendär"] };
+const FXPAL = { blut: COLORS.glut, vital: COLORS.gold, kommunikation: COLORS.eis };
 const PALETTES = [["#10b981", "#39ff88", "#b6ff3c"], COLORS.eis, COLORS.glut, COLORS.violett, COLORS.gold, COLORS.rosa];
+const palFor = (d, cats) => FXPAL[d.fx] || PALETTES[Math.abs(cats ? Math.max(0, cats.indexOf(d.category)) : hashStr(d.category || "")) % PALETTES.length];
 const isMember = () => !!window.ME && window.ME.role !== "neuling";
 const deckLogo = d => LOGOS.includes(d.logo) ? d.logo : "karten";
 const setPal = (el, p) => { el.style.setProperty("--c1", p[0]); el.style.setProperty("--c2", p[1]); el.style.setProperty("--c3", p[2]); };
@@ -15,19 +17,27 @@ function tilt(el) {
   el.addEventListener("pointerleave", () => { el.style.transform = ""; });
 }
 
+function lockedFace(c, pal) {
+  const el = h("div", "tcg locked r-" + c.rarity, h("div", "tin", h("div", "tbar", h("span", "tchip", "Gesperrt"), h("span", "rar", RARITY[c.rarity][0] + " " + RARITY[c.rarity][1])),
+    h("div", "lockbox", svgEl("karten", "sealicon"), h("b", "", "Nur in Booster Packs"))));
+  setPal(el, pal);
+  return el;
+}
+
 function tcgCard(c, deck, pal) {
   const el = h("div", "tcg r-" + c.rarity);
   setPal(el, pal);
   const effect = h("div", "effect", h("small", "elabel", "Effekt"), h("div", "etext", c.answer), h("div", "seal", svgEl("karten", "sealicon"), h("span", "", "Aufdecken")));
   el.append(h("div", "tin", h("div", "tbar", h("span", "tchip", deck.category), h("span", "rar", RARITY[c.rarity][0] + " " + RARITY[c.rarity][1])),
     h("div", "qtext", c.question), h("div", "art", svgEl(deckLogo(deck), "artlogo")), h("div", "tline", deck.title), effect));
+  if (deck.fx) { el.classList.add("tfx", "tfx-" + deck.fx); el.append(h("div", "fxlayer", ...Array.from({ length: 9 }, (_, k) => { const i = h("i"); i.style.setProperty("--k", k); return i; }))); }
   el.onclick = () => el.classList.add("revealed");
   tilt(el);
   return el;
 }
 
 async function loadDecks() {
-  const [d, c, u] = await Promise.all([db.from("card_decks").select("id, title, category, tags, logo").eq("published", true).order("position"),
+  const [d, c, u] = await Promise.all([db.from("card_decks").select("id, title, category, tags, logo, special, fx").eq("published", true).order("position"),
     db.from("cards").select("id, deck_id"), isMember() ? db.from("user_cards").select("card_id") : Promise.resolve({ data: [] })]);
   return { decks: d.data || [], cards: c.data || [], owned: new Set((u.data || []).map(x => x.card_id)) };
 }
@@ -48,8 +58,8 @@ function decksUebersicht() {
       rows.sort({ position: () => 0, name: (a, b) => a.title.localeCompare(b.title), groesse: (a, b) => info(b).n - info(a).n,
         fortschritt: (a, b) => (info(b).got / (info(b).n || 1)) - (info(a).got / (info(a).n || 1)) }[st.sort]);
       grid.replaceChildren(...(rows.length ? rows.map(d => {
-        const { n, got } = info(d), a = link("#/lab/karteikasten/" + d.id, "", "deck" + (n && got === n ? " full" : ""));
-        setPal(a, PALETTES[cats.indexOf(d.category) % PALETTES.length]);
+        const { n, got } = info(d), a = link("#/lab/karteikasten/" + d.id, "", "deck" + (n && got === n ? " full" : "") + (d.special ? " spec" : ""));
+        setPal(a, palFor(d, cats));
         a.append(h("div", "dtop", h("span", "tchip", d.category), ...(n && got === n ? [h("span", "ribbon", "KOMPLETT")] : [])), h("div", "dart", svgEl(deckLogo(d), "artlogo")),
           h("b", "dtitle", d.title), h("small", "dtags", d.tags.join(" · ")), h("div", "dfoot", h("span", "", n + " Karten"), h("b", "", got + " / " + n)),
           h("div", "bar", Object.assign(h("i"), { style: "width:" + (n ? (got / n) * 100 : 0) + "%" })));
@@ -59,40 +69,42 @@ function decksUebersicht() {
     };
     const q = input("", v => { st.q = v; paint(); }); q.placeholder = "Suchen …";
     const opt = (label, list) => [["", label], ...list.map(x => [x, x])];
-    body.replaceChildren(h("div", "toolbar", q, select(opt("Alle Kategorien", cats), "", v => { st.cat = v; paint(); }), select(opt("Alle Tags", tags), "", v => { st.tag = v; paint(); }),
+    const view = h("div", "", h("div", "toolbar", q, select(opt("Alle Kategorien", cats), "", v => { st.cat = v; paint(); }), select(opt("Alle Tags", tags), "", v => { st.tag = v; paint(); }),
       select([["", "Jeder Fortschritt"], ["neu", "Neu"], ["begonnen", "Begonnen"], ["komplett", "Komplett"]], "", v => { st.prog = v; paint(); }),
       select([["position", "Reihenfolge"], ["name", "Name A–Z"], ["groesse", "Meiste Karten"], ["fortschritt", "Fortschritt"]], "position", v => { st.sort = v; paint(); })), grid);
     paint();
+    kartenTabs(body, view);
   });
   return el;
 }
 
 function deckPage(id) {
   const body = h("div"), el = shell({ logo: "karten", title: "Karteikasten" }, body);
-  Promise.all([db.from("card_decks").select("id, title, category, tags, logo").eq("id", id).maybeSingle(),
+  Promise.all([db.from("card_decks").select("id, title, category, tags, logo, special, fx").eq("id", id).maybeSingle(),
     db.from("cards").select("id, question, answer, rarity").eq("deck_id", id).order("position"),
     isMember() ? db.from("user_cards").select("card_id") : Promise.resolve({ data: [] }), db.from("card_decks").select("category").eq("published", true)]).then(([d, c, u, all]) => {
     const deck = d.data, cs = c.data || [];
     if (!deck) return body.replaceChildren(h("p", "muted", "Dieses Deck gibt es nicht."), link("#/lab/karteikasten", "Zur Übersicht", "inl"));
-    const cats = [...new Set((all.data || []).map(x => x.category))].sort(), pal = PALETTES[Math.max(0, cats.indexOf(deck.category)) % PALETTES.length];
+    const cats = [...new Set((all.data || []).map(x => x.category))].sort(), pal = palFor(deck, cats);
     const owned = new Set((u.data || []).map(x => x.card_id));
     let i = 0;
-    const collect = async (cid, yes) => {
-      if (yes === owned.has(cid)) return;
-      yes ? owned.add(cid) : owned.delete(cid);
+    const collect = async cid => {
+      if (owned.has(cid)) return;
+      owned.add(cid);
       if (!isMember()) return;
-      if (yes) await db.from("user_cards").upsert({ user_id: ME.id, card_id: cid }, { ignoreDuplicates: true });
-      else await db.from("user_cards").delete().eq("card_id", cid);
+      const { data, error } = await db.rpc("collect_card", { p_card: cid });
+      if (error) { owned.delete(cid); return toast(error.message); }
+      if (data.points) { toast("+" + data.points + " Punkte"); if (typeof refreshPoints === "function") refreshPoints(); }
     };
+    const locked = c => !owned.has(c.id) && (deck.special || c.rarity === "epic" || c.rarity === "legendary");
     const go = k => { i = Math.max(0, Math.min(cs.length - 1, k)); paint(); };
     const paint = () => {
       if (!cs.length) return body.replaceChildren(h("p", "muted", "Dieses Deck hat noch keine Karten."));
       const c = cs[i], got = cs.filter(x => owned.has(x.id)).length;
-      const strip = h("div", "strip", ...cs.map((x, k) => { const b = h("button", "mc r-" + x.rarity + (owned.has(x.id) ? " got" : "") + (k === i ? " on" : ""), String(k + 1)); b.onclick = () => go(k); return b; }));
+      const strip = h("div", "strip", ...cs.map((x, k) => { const b = h("button", "mc r-" + x.rarity + (owned.has(x.id) ? " got" : "") + (locked(x) ? " lock" : "") + (k === i ? " on" : ""), String(k + 1)); b.onclick = () => go(k); return b; }));
       body.replaceChildren(h("div", "dhead", h("div", "", h("b", "dtitle2", deck.title), h("br"), h("small", "muted", deck.category + (deck.tags.length ? " · " + deck.tags.join(", ") : ""))), h("b", "prog", got + " / " + cs.length + " gesammelt")),
-        h("div", "bar", Object.assign(h("i"), { style: "width:" + (got / cs.length) * 100 + "%" })), h("div", "stage3d", tcgCard(c, deck, pal)),
-        h("div", "ctl", btn("← Zurück", () => go(i - 1), "ghost"), btn("Nochmal", async () => { await collect(c.id, false); go(i + 1); }, "ghost"),
-          btn("Gewusst", async () => { await collect(c.id, true); if (cs.every(x => owned.has(x.id))) toast("Deck komplett: " + deck.title); go(i + 1); }), btn("Weiter →", () => go(i + 1), "ghost")),
+        h("div", "bar", Object.assign(h("i"), { style: "width:" + (got / cs.length) * 100 + "%" })), h("div", "stage3d", locked(c) ? lockedFace(c, pal) : tcgCard(c, deck, pal)),
+        h("div", "ctl", btn("← Zurück", () => go(i - 1), "ghost"), ...(locked(c) ? [] : [btn("Später", () => go(i + 1), "ghost"), btn("Gewusst", async () => { await collect(c.id); if (cs.every(x => owned.has(x.id))) toast("Deck komplett: " + deck.title); go(i + 1); })]), btn("Weiter →", () => go(i + 1), "ghost")),
         strip, ...(isMember() ? [] : [h("p", "muted", window.ME ? "Sammeln ist nach der Freischaltung möglich." : "Als Gast wird dein Fortschritt nicht gespeichert. ", ...(window.ME ? [] : [link("#/", "Anmelden", "inl")]))]));
     };
     paint();

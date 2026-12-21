@@ -1,6 +1,6 @@
-const missing = ["PAGES", "applyRoute", "setAvatar", "AV", "quizPlay", "renderBlocks", "archivUebersicht", "profilPage", "loadCommunity", "loadCenter", "BADGES", "karteikasten", "tabKarten", "skripteUebersicht", "tabSkripte", "COLORS", "applyTheme", "adminOpen", "renderExtra", "uploadMedia", "renderExtra2", "navSet", "startTour", "buildLanding", "radarLabel"].filter(n => { try { return typeof eval(n) === "undefined"; } catch { return true; } });
+const missing = ["PAGES", "applyRoute", "setAvatar", "AV", "quizPlay", "renderBlocks", "archivUebersicht", "profilPage", "loadCommunity", "loadCenter", "BADGES", "karteikasten", "tabKarten", "skripteUebersicht", "tabSkripte", "COLORS", "applyTheme", "adminOpen", "renderExtra", "uploadMedia", "renderExtra2", "navSet", "startTour", "buildLanding", "radarLabel", "openPackFlow", "kartenTabs", "claimWeekend", "runTour", "mailboxPage", "tabShop"].filter(n => { try { return typeof eval(n) === "undefined"; } catch { return true; } });
 if (missing.length) {
-  document.getElementById("msg").textContent = "Es fehlen Dateien auf GitHub (icons.js, inhalt.js, labor.js, seiten.js, quiz.js, cms.js, archiv.js, gamify.js, karten.js, skripte.js, bausteine.js, bausteine2.js, landing.js, navi.js, community.js oder admin.js). Bitte hochladen und neu laden.";
+  document.getElementById("msg").textContent = "Es fehlen Dateien auf GitHub (icons.js, inhalt.js, labor.js, seiten.js, quiz.js, cms.js, archiv.js, gamify.js, karten.js, skripte.js, bausteine.js, bausteine2.js, packs.js, landing.js, navi.js, community.js oder admin.js). Bitte hochladen und neu laden.";
   throw new Error("Fehlend: " + missing.join(", "));
 }
 let authOpen = false;
@@ -64,23 +64,24 @@ async function render() {
   const { data: { session } } = await db.auth.getSession();
   $("logintop").hidden = true;
   if (session) {
-    const { data: who } = await db.from("profiles").select("username, role, avatar, motto, xp, banned_until, avatar_color, avatar_fx, site_theme").eq("id", session.user.id).single();
+    const { data: who } = await db.from("profiles").select("username, role, avatar, motto, xp, banned_until, avatar_color, avatar_fx, site_theme, points, cards_tour, pinned_cards").eq("id", session.user.id).single();
     window.ME = who ? { id: session.user.id, ...who, role: who.banned_until && new Date(who.banned_until) > Date.now() ? "neuling" : who.role } : null;
   } else window.ME = null;
   applyTheme(window.ME);
-  if (applyRoute()) { document.body.classList.add("sub"); $("logout").hidden = !session; $("helpbtn").hidden = !session; $("switch").hidden = true; $("logintop").hidden = !!session; return; }
+  if (window.ME) claimWeekend();
+  if (applyRoute()) { document.body.classList.add("sub"); $("logout").hidden = !session; $("helpbtn").hidden = !session; $("mailbtn").hidden = !session; $("switch").hidden = true; $("logintop").hidden = !!session; return; }
   document.body.classList.remove("sub");
   $("auth").hidden = !!session || !authOpen;
   $("landing").hidden = !!session || authOpen;
   $("logintop").hidden = !!session || authOpen;
   if (!session && !authOpen) buildLanding();
-  $("logout").hidden = !session; $("helpbtn").hidden = !session;
+  $("logout").hidden = !session; $("helpbtn").hidden = !session; $("mailbtn").hidden = !session;
   $("userview").hidden = !session;
   $("adminview").hidden = true;
   $("switch").hidden = true;
   $("switch").classList.remove("admin");
   if (!session) return;
-  const { data: me, error } = await db.from("profiles").select("username, role, avatar, motto, xp, banned_until, avatar_color, avatar_fx, site_theme").eq("id", session.user.id).single();
+  const { data: me, error } = await db.from("profiles").select("username, role, avatar, motto, xp, banned_until, avatar_color, avatar_fx, site_theme, points, cards_tour, pinned_cards").eq("id", session.user.id).single();
   if (error) return say("Profil konnte nicht geladen werden: " + error.message);
   $("name").textContent = me.username;
   setAvatar($("avatar"), me.avatar, me.username, me.avatar_color, me.avatar_fx);
@@ -132,5 +133,6 @@ $("redeem").onclick = async () => {
 };
 $("logintop").onclick = () => { authOpen = true; location.hash = ""; render(); };
 $("backland").onclick = () => { authOpen = false; render(); };
+$("mailbtn").onclick = () => { location.hash = "#/mailbox"; };
 $("logout").onclick = async () => { authOpen = false; await db.auth.signOut(); say(""); render(); };
 render();

@@ -53,13 +53,15 @@ function directory() {
 
 function applyRoute() {
   stopPoll();
+  window.cardsTourStart = null;
   const m = location.hash.match(/^#\/(.+)/);
   const pv = document.getElementById("pageview");
   if (!m) { pv.hidden = true; return false; }
   for (const id of ["auth", "userview", "adminview"]) document.getElementById(id).hidden = true;
   const [a, b, c, d] = m[1].split("/");
   let el;
-  if (a === "skripte") el = skripteUebersicht();
+  if (a === "mailbox") el = mailboxPage();
+  else if (a === "skripte") el = skripteUebersicht();
   else if (a === "verzeichnis") el = shell({ logo: "ideen", title: "Seitenverzeichnis" }, directory());
   else if (a === "p") el = c === "skript" ? skriptSeite(b, d) : customPage(b);
   else if (a === "quiz") el = quizPage(b || "vier-ohren", c === "ergebnis");

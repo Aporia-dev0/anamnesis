@@ -99,31 +99,41 @@ const TOUR = [
   { sel: "#unlock", title: "Freischalten", text: "Mit dem Code von deinem Admin oder Moderator schaltest du alle Funktionen frei." },
   { sel: ".navdock", title: "Steuerung", text: "Hier steuerst du die Seite. Über das Zahnrad wählst du Steuerkreuz, Nach-oben-Pfeil oder Kapitel-Radar oder schaltest die Steuerung aus." }
 ];
-function startTour() {
-  const steps = TOUR.filter(s => { const e = document.querySelector(s.sel); return e && e.getClientRects().length; });
+function runTour(steps, opts = {}) {
   if (!steps.length) return;
-  let i = 0;
+  let i = 0, dead = false;
   const veil = h("div", "tourveil"), spot = h("div", "spot"), tip = h("div", "tip");
   document.body.append(veil, spot, tip);
-  const end = () => { veil.remove(); spot.remove(); tip.remove(); removeEventListener("resize", place); removeEventListener("keydown", key); try { localStorage.setItem("anamnesis_tour_" + window.ME.id, "1"); } catch {} };
+  const end = () => { if (dead) return; dead = true; veil.remove(); spot.remove(); tip.remove(); removeEventListener("resize", place); removeEventListener("keydown", key); if (opts.onEnd) opts.onEnd(); };
   const key = e => { if (e.key === "Escape") end(); };
   function place() {
-    const e = document.querySelector(steps[i].sel); if (!e) return end();
+    const e = document.querySelector(steps[i].sel); if (!e || dead) return;
     const r = e.getBoundingClientRect();
     spot.style.cssText = "left:" + (r.left - 8) + "px;top:" + (r.top - 8) + "px;width:" + (r.width + 16) + "px;height:" + (r.height + 16) + "px";
     const tw = tip.offsetWidth, th = tip.offsetHeight;
     let top = r.bottom + 14; if (top + th > innerHeight - 8) top = r.top - th - 14; if (top < 8) top = Math.max(8, innerHeight - th - 12);
     tip.style.top = top + "px"; tip.style.left = Math.min(Math.max(8, r.left), innerWidth - tw - 8) + "px";
   }
-  function show() {
-    const s = steps[i], e = document.querySelector(s.sel);
+  async function show() {
+    const s = steps[i];
+    if (s.before) { await s.before(); if (dead) return; }
+    const e = document.querySelector(s.sel);
+    if (!e || !e.getClientRects().length) { if (i < steps.length - 1) { i++; return show(); } return end(); }
+    veil.style.pointerEvents = s.hold ? "none" : "";
     e.scrollIntoView({ block: "center" });
+    const last = i === steps.length - 1;
     tip.replaceChildren(h("small", "", (i + 1) + " / " + steps.length), h("h3", "", s.title), h("p", "", s.text),
-      h("div", "tipbtns", ...(i > 0 ? [btn("←", () => { i--; show(); }, "ghost sm back")] : []), btn(i < steps.length - 1 ? "Weiter" : "Fertig", () => { if (i < steps.length - 1) { i++; show(); } else end(); }), btn("Überspringen", end, "ghost")));
+      h("div", "tipbtns", ...(i > 0 && !s.hold ? [btn("←", () => { i--; show(); }, "ghost sm back")] : []),
+        ...(s.hold ? [] : [btn(last ? "Fertig" : "Weiter", () => { if (last) end(); else { i++; show(); } })]), btn("Überspringen", end, "ghost")));
     setTimeout(place, 60);
+    if (s.hold) document.addEventListener(s.hold, () => { if (!dead && steps[i] === s) { i++; show(); } }, { once: true });
   }
   addEventListener("resize", place); addEventListener("keydown", key);
   show();
+}
+function startTour() {
+  const steps = TOUR.filter(s => { const e = document.querySelector(s.sel); return e && e.getClientRects().length; });
+  runTour(steps, { onEnd: () => { try { localStorage.setItem("anamnesis_tour_" + window.ME.id, "1"); } catch {} } });
 }
 function maybeTour() {
   if (!window.ME || document.getElementById("userview").hidden) return;
@@ -131,5 +141,6 @@ function maybeTour() {
   setTimeout(() => { if (!document.getElementById("userview").hidden && !document.querySelector(".tip")) startTour(); }, 900);
 }
 document.getElementById("helpbtn").onclick = () => {
+  if (window.cardsTourStart && /^#\/lab\/karteikasten\/?$/.test(location.hash)) return window.cardsTourStart();
   if (document.getElementById("userview").hidden) { location.hash = "#/"; setTimeout(startTour, 800); } else startTour();
 };

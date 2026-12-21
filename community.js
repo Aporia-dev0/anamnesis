@@ -8,7 +8,7 @@ function showPreview(p, anchor) {
   hidePreview();
   const av = h("div", "avatar"); setAvatar(av, p.avatar, p.username, p.avatar_color, p.avatar_fx);
   previewEl = h("div", "hcard", av, h("b", "", p.username), h("small", "pill", RANK[p.role]), h("div", "lvline", "LVL " + level(p.xp) + " · " + p.xp + " XP"), xpBar(p.xp),
-    ...(p.badges && p.badges.length ? [h("div", "bdgs", ...p.badges.map(badgeMini))] : []),
+    ...bdgRow(p),
     ...(p.motto ? [h("p", "muted", p.motto)] : []), h("small", "muted", "Dabei seit " + dateDe(p.created_at)));
   document.body.append(previewEl);
   const r = anchor.getBoundingClientRect(), w = previewEl.offsetWidth, ph = previewEl.offsetHeight;
@@ -66,7 +66,7 @@ function profilPage(id) {
     if (p.email) cs.push(contact("E-Mail", "mailto:" + p.email, p.email_vis === "admin"));
     el.replaceChildren(h("div", "hero", av, h("div", "hinfo", h("h2", "pname", p.username),
       h("div", "", h("span", "pill", RANK[p.role]), " ", h("span", "lv", "LVL " + level(p.xp))), xpBar(p.xp),
-      h("small", "muted", (p.xp % 100) + " / 100 XP bis LVL " + (level(p.xp) + 1)), ...(p.badges && p.badges.length ? [h("div", "bdgs", ...p.badges.map(badgeMini))] : []))),
+      h("small", "muted", (p.xp % 100) + " / 100 XP bis LVL " + (level(p.xp) + 1)), ...bdgRow(p))),
       ...(p.motto ? [h("blockquote", "", p.motto)] : []),
       h("div", "facts", h("div", "", h("small", "", "XP"), h("b", "", String(p.xp))), h("div", "", h("small", "", "Level"), h("b", "", String(level(p.xp)))), h("div", "", h("small", "", "Dabei seit"), h("b", "", dateDe(p.created_at)))),
       ...(cs.length ? [h("h3", "", "Kontakt"), h("div", "cbtns", ...cs)] : []),

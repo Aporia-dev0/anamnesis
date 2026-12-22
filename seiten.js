@@ -21,10 +21,30 @@ const tileEl = p => {
   a.append(pageTitle({ logo: LOGOS.includes(p.logo) ? p.logo : "ideen", title: p.title }, "div"), h("p", "", p.descr || ""));
   return a;
 };
+async function loadSections() {
+  const { data } = await db.from("site_sections").select("name").order("position");
+  if (data && data.length) GROUPS = data.map(x => x.name);
+  return GROUPS;
+}
+const chevron = () => { const s = sv("svg", { viewBox: "0 0 24 24", class: "chevsvg" }); s.append(sv("path", { d: "M6 9l6 6 6-6" })); return s; };
+function dirSection(name, tiles, count) {
+  const key = "anamnesis_sec_" + name; let closed = false;
+  try { closed = localStorage.getItem(key) === "1"; } catch {}
+  const sec = h("section", "dirsec" + (closed ? " collapsed" : "")), head = h("button", "dhead", h("span", "chev", chevron()), h("span", "sectitle", name), h("small", "dcount", String(count)));
+  head.setAttribute("aria-expanded", String(!closed));
+  head.onclick = () => {
+    const c = sec.classList.toggle("collapsed"); head.setAttribute("aria-expanded", String(!c));
+    try { localStorage.setItem(key, c ? "1" : "0"); } catch {}
+    if (!c) { sec.classList.add("anim"); setTimeout(() => sec.classList.remove("anim"), 480); }
+  };
+  sec.append(head, h("div", "dbody", h("div", "dinner", tiles)));
+  return sec;
+}
+
 function stackEl(name, items) {
   const n = Math.min(items.length, 4), fan = h("div", "fan");
   items.slice(0, 4).forEach((p, i) => { const t = tileEl(p); t.style.setProperty("--i", i); fan.append(t); });
-  const st = h("div", "stack", fan, h("span", "stackname", h("b", "", name), Object.assign(h("span", "cnt", String(n)), { title: n + " Kacheln" })));
+  const st = h("div", "stack", fan, h("span", "stackname", h("span", "gtitle", svgEl("karten", "gicon"), name), Object.assign(h("span", "gcount", h("i"), h("i"), h("b", "", String(n))), { title: n + " Kacheln" })));
   st.style.setProperty("--n", n);
   st.addEventListener("pointerenter", () => {
     if (matchMedia("(max-width:700px)").matches) return;
@@ -36,15 +56,17 @@ function stackEl(name, items) {
 }
 function directory() {
   const wrap = h("div", "dir");
-  db.from("site_pages").select("slug, title, logo, descr, route, grp, stack, position, quiz").order("position").then(({ data, error }) => {
-    const rows = !error && data && data.length ? data : PAGES.map(p => ({ slug: p.slug, title: p.title, logo: p.logo, descr: p.desc, route: p.route, grp: p.group, stack: null, quiz: p.quiz }));
-    wrap.replaceChildren(...GROUPS.flatMap(g => {
+  Promise.all([db.from("site_sections").select("name").eq("published", true).order("position"),
+    db.from("site_pages").select("slug, title, logo, descr, route, grp, stack, position, quiz").order("position")]).then(([sec, pg]) => {
+    const names = !sec.error && sec.data && sec.data.length ? sec.data.map(x => x.name) : GROUPS;
+    const rows = !pg.error && pg.data && pg.data.length ? pg.data : PAGES.map(p => ({ slug: p.slug, title: p.title, logo: p.logo, descr: p.desc, route: p.route, grp: p.group, stack: null, quiz: p.quiz }));
+    wrap.replaceChildren(...names.flatMap(g => {
       const items = rows.filter(r => r.grp === g), tiles = h("div", "tiles small"), seen = new Set();
       items.forEach(p => {
         if (p.stack) { if (seen.has(p.stack)) return; seen.add(p.stack); const grp = items.filter(x => x.stack === p.stack); tiles.append(grp.length > 1 ? stackEl(p.stack, grp) : tileEl(p)); }
         else tiles.append(tileEl(p));
       });
-      return items.length ? [h("h4", "grp", g), tiles] : [];
+      return items.length ? [dirSection(g, tiles, items.length)] : [];
     }));
     decorateScores(wrap);
   });
@@ -57,7 +79,7 @@ function applyRoute() {
   const m = location.hash.match(/^#\/(.+)/);
   const pv = document.getElementById("pageview");
   if (!m) { pv.hidden = true; return false; }
-  for (const id of ["auth", "userview", "adminview"]) document.getElementById(id).hidden = true;
+  for (const id of ["auth", "landing", "userview", "adminview"]) document.getElementById(id).hidden = true;
   const [a, b, c, d] = m[1].split("/");
   let el;
   if (a === "mailbox") el = mailboxPage();

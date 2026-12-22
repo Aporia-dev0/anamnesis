@@ -27,7 +27,7 @@ function upArrow() {
 
 const radarLabel = (base, t) => t ? base + " (" + t + ")" : base;
 const radarMark = (el, t) => (el.dataset.radar = t, el);
-const BIG = ".pagecard h1, .pagecard .cms-h, .pagecard .cms-box h3, main h4.grp, main h3.sec, #userview .stage h3, #adminview .pt";
+const BIG = "main .dhead .sectitle, .pagecard h1, .pagecard .cms-h, .pagecard .cms-box h3, main h4.grp, main h3.sec, #userview .stage h3, #adminview .pt";
 function navItems() {
   const bad = e => e.closest("[data-radar], .res, .rq, .tip, dialog, .me, .bcard");
   const big = [...document.querySelectorAll(BIG)].filter(e => e.getClientRects().length && e.textContent.trim() && !bad(e)).map(e => ({ el: e, big: true, label: e.textContent.trim().slice(0, 32) }));

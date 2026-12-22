@@ -1,9 +1,9 @@
 // Startseite für Gäste: Bauanleitung mit handgezeichneten Pfeilen und Kachel-Überblick
 const handArrow = flip => {
   const s = sv("svg", { viewBox: "0 0 200 90", class: "harrow" + (flip ? " flip" : "") });
-  s.append(sv("path", { d: "M14 10 C 44 4, 28 64, 102 50 S 172 34, 184 74", class: "hpath ghostline" }),
-    sv("path", { d: "M12 14 C 40 8, 32 60, 100 54 S 170 38, 182 72", class: "hpath" }),
-    sv("path", { d: "M166 62 L183 75 L162 80", class: "hpath hhead" }));
+  s.append(sv("path", { d: "M14 10 C 44 4, 28 64, 102 50 S 172 34, 186 70", class: "hpath ghostline" }),
+    sv("path", { d: "M12 14 C 40 8, 32 60, 100 54 S 170 38, 183 70", class: "hpath" }),
+    sv("path", { d: "M168 60 L183 78 L198 61", class: "hpath hhead" }));
   return s;
 };
 const STEPS = [

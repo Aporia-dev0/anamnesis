@@ -1,5 +1,5 @@
 // Seitenverzeichnis und Inhalte (hier pflegst du später Projekte, Skripte und Quizfragen)
-const GROUPS = ["Aktuelles Projekt", "Ideenlabor", "Community"];
+let GROUPS = ["Aktuelles Projekt", "Ideenlabor", "Community"];
 const PAGES = [
   { slug: "projekt", title: "4-Ohren-Modell", logo: "forum", desc: "Projektseite mit Inhalt", route: "#/p/vier-ohren", group: "Aktuelles Projekt" },
   { slug: "quiz", title: "Live-Quiz", logo: "quiz", desc: "Teste dein Wissen", route: "#/quiz/vier-ohren", group: "Aktuelles Projekt", quiz: "vier-ohren" },

@@ -23,12 +23,13 @@ const head = (title, arr, i, repaint) => h("div", "bhead", h("b", "", title), h(
 
 let aTab = "codes";
 async function adminOpen() {
+  await loadSections();
   const tabs = [["codes", "Codes"], ["users", "Nutzer"], ["pages", "Seiten"], ["skripte", "Skripte"], ["quiz", "Quizze"], ["archiv", "Archiv"], ["karten", "Karten"]];
-  if (ME.role === "admin") tabs.push(["shop", "Shop"]);
+  if (ME.role === "admin") tabs.push(["bereiche", "Bereiche"], ["shop", "Shop"]);
   document.getElementById("atabs").replaceChildren(...tabs.map(([k, t]) => btn(t, () => { aTab = k; adminOpen(); }, k === aTab ? "on" : "")));
   const box = document.getElementById("acontent");
   box.replaceChildren(h("p", "muted", "Lädt …"));
-  ({ codes: tabCodes, pages: tabPages, skripte: tabSkripte, quiz: tabQuiz, archiv: tabArchiv, karten: tabKarten, shop: tabShop, users: tabUsers })[aTab](box);
+  ({ codes: tabCodes, pages: tabPages, skripte: tabSkripte, quiz: tabQuiz, archiv: tabArchiv, karten: tabKarten, shop: tabShop, bereiche: tabBereiche, users: tabUsers })[aTab](box);
 }
 
 async function tabCodes(box) {
@@ -54,6 +55,26 @@ function groupInput(value, sugg, onSave) {
   i.onkeydown = e => { if (e.key === "Enter") i.blur(); };
   wrap.append(i, pop);
   return wrap;
+}
+
+async function tabBereiche(box) {
+  const [{ data, error }, { data: pg }] = await Promise.all([db.from("site_sections").select("id, name, position, published").order("position"), db.from("site_pages").select("grp")]);
+  if (error) return say(error.message);
+  const count = n => (pg || []).filter(p => p.grp === n).length, nn = h("input");
+  const renumber = async () => { await Promise.all(data.map((s, i) => db.from("site_sections").update({ position: i }).eq("id", s.id))); adminOpen(); };
+  box.replaceChildren(h("ul", "", ...data.map((s, i) => h("li", "arow", h("span", "", s.name + (s.published ? "" : " (ausgeblendet)")), h("small", "muted", count(s.name) + " Seiten"),
+    btn("↑", () => { move(data, i, -1); renumber(); }, "ghost sm"), btn("↓", () => { move(data, i, 1); renumber(); }, "ghost sm"),
+    btn("Umbenennen", () => { let name = s.name; dlg("Bereich umbenennen", field("Name", input(name, v => name = v)), async () => { const { error } = await db.rpc("rename_section", { p_old: s.name, p_new: name }); say(error ? error.message : "Bereich umbenannt."); if (error) return false; adminOpen(); }); }, "sm"),
+    btn(s.published ? "Ausblenden" : "Einblenden", async () => { const { error } = await db.from("site_sections").update({ published: !s.published }).eq("id", s.id); say(error ? error.message : "Gespeichert."); adminOpen(); }, "ghost sm"),
+    btn("Löschen", async () => {
+      if (count(s.name)) return say("Dieser Bereich enthält noch " + count(s.name) + " Seiten. Verschiebe sie zuerst in einen anderen Bereich.");
+      if (!confirm("Bereich „" + s.name + "“ löschen?")) return;
+      const { error } = await db.from("site_sections").delete().eq("id", s.id); say(error ? error.message : "Gelöscht."); adminOpen();
+    }, "ghost sm")))),
+    h("h3", "", "Neuer Bereich"), field("Name", nn), btn("Anlegen", async () => {
+      const n = nn.value.trim(); if (!n) return;
+      const { error } = await db.from("site_sections").insert({ name: n, position: data.length }); say(error ? (error.code === "23505" ? "Diesen Bereich gibt es schon." : error.message) : "Bereich angelegt."); adminOpen();
+    }));
 }
 
 async function tabPages(box) {

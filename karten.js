@@ -1,4 +1,5 @@
 // Sammelkarten: Deck-Übersicht, Karten mit Aufdeck-Effekt, Admin-Editor
+const THEMES = [["blut", "Blut (fallende Tropfen)"], ["vital", "Vitalzeichen (Pulslinien)"], ["kommunikation", "Kommunikation (Sprechblasen)"]];
 const RARITY = { common: ["●", "Gewöhnlich"], rare: ["◆", "Selten"], epic: ["★", "Episch"], legendary: ["✦", "Legendär"] };
 const FXPAL = { blut: COLORS.glut, vital: COLORS.gold, kommunikation: COLORS.eis };
 const PALETTES = [["#10b981", "#39ff88", "#b6ff3c"], COLORS.eis, COLORS.glut, COLORS.violett, COLORS.gold, COLORS.rosa];
@@ -118,14 +119,14 @@ async function tabKarten(box) {
   if (error) return say(error.message);
   const admin = ME.role === "admin";
   const renumber = async () => { await Promise.all(decks.map((d, k) => db.from("card_decks").update({ position: k }).eq("id", d.id))); adminOpen(); };
-  const t = h("input"), c = h("input");
-  box.replaceChildren(decks.length ? h("ul", "", ...decks.map((d, k) => h("li", "arow", h("span", "", d.title + (d.published ? "" : " (Entwurf)")), h("small", "muted", d.category + " · " + (cs || []).filter(x => x.deck_id === d.id).length + " Karten"),
+  const t = h("input"), c = h("input"); let spec = false, theme = "blut";
+  box.replaceChildren(decks.length ? h("ul", "", ...decks.map((d, k) => h("li", "arow", h("span", "", d.title + (d.published ? "" : " (Entwurf)")), h("small", "muted", (d.special ? "Spezial · " : "") + d.category + " · " + (cs || []).filter(x => x.deck_id === d.id).length + " Karten"),
     ...(admin ? [btn("↑", () => { move(decks, k, -1); renumber(); }, "ghost sm"), btn("↓", () => { move(decks, k, 1); renumber(); }, "ghost sm")] : []),
     btn("Bearbeiten", () => editDeck(box, d.id), "sm"), link("#/lab/karteikasten/" + d.id, "Öffnen", "inl"),
     ...(admin ? [btn("Löschen", async () => { if (!confirm("Deck „" + d.title + "“ samt Karten löschen?")) return; const { error } = await db.from("card_decks").delete().eq("id", d.id); say(error ? error.message : "Gelöscht."); adminOpen(); }, "ghost sm")] : [])))) : h("p", "muted", "Noch keine Decks."),
-    ...(admin ? [h("h3", "", "Neues Deck"), field("Titel", t), field("Kategorie", c), btn("Anlegen", async () => {
+    ...(admin ? [h("h3", "", "Neues Deck"), field("Titel", t), field("Kategorie", c), check("Spezial-Deck (nur über Booster Packs)", false, v => spec = v), field("Thema des Spezial-Decks", select(THEMES, theme, v => theme = v)), btn("Anlegen", async () => {
       if (!t.value.trim() || !c.value.trim()) return say("Titel und Kategorie angeben.");
-      const { data, error } = await db.from("card_decks").insert({ title: t.value.trim(), category: c.value.trim(), position: decks.length, published: false }).select("id").single();
+      const { data, error } = await db.from("card_decks").insert({ title: t.value.trim(), category: c.value.trim(), position: decks.length, published: false, special: spec, theme: spec ? theme : null, fx: spec ? theme : null }).select("id").single();
       if (error) return say(error.message); editDeck(box, data.id);
     })] : []));
 }
@@ -145,12 +146,12 @@ async function editDeck(box, id) {
   const cat = input(d.category, v => d.category = v); cat.setAttribute("list", "catlist");
   box.replaceChildren(btn("← Zurück", adminOpen, "ghost"), link("#/lab/karteikasten/" + id, "Vorschau", "inl"), dl,
     ...(admin ? [h("h3", "", "Deck"), field("Titel", input(d.title, v => d.title = v)), field("Kategorie", cat), field("Tags (mit Komma getrennt)", input(tagText, v => tagText = v)),
-      field("Symbol", select(LOGOS.map(l => [l, l]), d.logo, v => d.logo = v)), check("Veröffentlicht", d.published, v => d.published = v)] : []),
+      field("Symbol", select(LOGOS.map(l => [l, l]), d.logo, v => d.logo = v)), check("Spezial-Deck (nur über Booster Packs)", d.special, v => d.special = v), field("Thema des Spezial-Decks", select(THEMES, d.theme || "blut", v => d.theme = v)), check("Veröffentlicht", d.published, v => d.published = v)] : []),
     h("h3", "", "Karten"), list, btn("+ Karte", () => { cards.push({ question: "", answer: "", rarity: "common" }); paint(); }, "ghost"),
     btn("Speichern", async () => {
       if (cards.some(c => !c.question.trim() || !c.answer.trim())) return say("Alle Karten brauchen Frage und Antwort.");
       if (admin) {
-        const { error } = await db.from("card_decks").update({ title: d.title, category: d.category, tags: tagText.split(",").map(x => x.trim()).filter(Boolean), logo: d.logo, published: d.published }).eq("id", id);
+        const { error } = await db.from("card_decks").update({ title: d.title, category: d.category, tags: tagText.split(",").map(x => x.trim()).filter(Boolean), logo: d.logo, published: d.published, special: !!d.special, theme: d.special ? (d.theme || "blut") : null, fx: d.special ? (d.theme || "blut") : null }).eq("id", id);
         if (error) return say(error.message);
       }
       const { error } = await db.rpc("save_cards", { p_deck: id, p_cards: cards.map(c => ({ id: c.id || "", question: c.question.trim(), answer: c.answer.trim(), rarity: c.rarity })) });

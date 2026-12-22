@@ -480,3 +480,51 @@ dialog.packstage::backdrop{background:#000}
 .bdg.lg{border-color:#ffd24a;color:#ffd24a;box-shadow:0 0 12px #ffd24a55}
 @media(prefers-reduced-motion:reduce){.pack,.pfoil,.sp,.cardback,.sealwrap .pack,.fxlayer i{animation:none!important}}
 .qtext2{text-transform:none;letter-spacing:0;color:var(--text)}
+/* ---- Bereiche (einklappbar) ---- */
+.dirsec{margin:.4rem 0 .8rem}
+.dhead{display:flex;align-items:center;gap:.6rem;width:100%;margin:.5rem 0;padding:.2rem 0;background:transparent;color:var(--muted);border:0;border-radius:0;box-shadow:none;font:400 .75rem "Share Tech Mono",monospace;letter-spacing:.14em;text-transform:uppercase;text-align:left;cursor:pointer}
+.dhead:hover{box-shadow:none;color:var(--text)}.dhead:hover .chev{border-color:var(--neon);box-shadow:0 0 12px color-mix(in srgb,var(--neon) 40%,transparent)}
+.dhead .chev{display:grid;place-items:center;width:1.7rem;height:1.7rem;flex:none;border:1px solid #3a4a42;border-radius:50%;background:#101214;transition:all .3s}
+.chevsvg{width:1rem;height:1rem;fill:none;stroke:var(--neon);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .4s cubic-bezier(.2,1.2,.3,1)}
+.dirsec.collapsed .chevsvg{transform:rotate(-90deg)}
+.dhead .dcount{margin-left:auto;padding:0 .5rem;border:1px solid var(--line);border-radius:999px;color:var(--muted);letter-spacing:.06em}
+.dhead::after{content:"";order:2;flex:1;height:1px;background:linear-gradient(90deg,#2d3236,transparent);margin:0 .6rem;max-width:40%}.dhead .dcount{order:3;margin-left:0}
+.dbody{display:grid;grid-template-rows:1fr;transition:grid-template-rows .45s ease}.dinner{min-height:0}
+.dirsec.collapsed .dbody{grid-template-rows:0fr}.dirsec.collapsed .dinner,.dirsec.anim .dinner{overflow:hidden}
+.dirsec.collapsed .dbody{visibility:hidden;transition:grid-template-rows .45s ease,visibility 0s .45s}
+/* ---- Gruppen-Kacheln: Titel-Badge und Stapel-Zähler ---- */
+.stackname .gtitle,.stackname .gcount{position:absolute}
+.stackname .gtitle{left:1.3rem;bottom:calc(.5rem + (var(--n) - 1) * 9px);max-width:calc(100% - 2.6rem - (var(--n) - 1) * 14px);display:inline-flex;align-items:center;gap:.3rem;padding:.12rem .55rem .12rem .4rem;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+  background:linear-gradient(90deg,#0f1412,#17201b);border:1px solid color-mix(in srgb,var(--neon) 70%,transparent);border-radius:7px 7px 7px 2px;color:var(--neon);font:400 .66rem "Share Tech Mono",monospace;letter-spacing:.1em;text-transform:uppercase;box-shadow:0 0 10px color-mix(in srgb,var(--neon) 18%,transparent)}
+.gicon{width:.85rem;height:.85rem;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.stackname .gcount{top:.45rem;right:calc(1rem + (var(--n) - 1) * 14px);width:1.9rem;height:1.5rem}
+.gcount i{position:absolute;inset:0;border:1px solid color-mix(in srgb,var(--neon) 60%,transparent);border-radius:5px;background:#101214}
+.gcount i:first-child{transform:translate(4px,-3px) rotate(6deg);opacity:.45}.gcount i:nth-child(2){transform:translate(2px,-1.5px) rotate(3deg);opacity:.75}
+.gcount b{position:absolute;inset:0;display:grid;place-items:center;border:1px solid var(--neon);border-radius:5px;background:linear-gradient(160deg,#1d3a2b,#101214);color:var(--acid);font:400 .85rem "Share Tech Mono",monospace;text-shadow:0 0 8px color-mix(in srgb,var(--acid) 50%,transparent)}
+/* ---- Varianten und neue Bausteine ---- */
+.ta-mitte{text-align:center}.ta-rechts{text-align:right}.cms-t.sz-klein{font-size:.85rem}.cms-t.sz-gross{font-size:1.2rem}.cms-t.lead{font-size:1.2rem;color:#fff;padding-left:.9rem;border-left:3px solid var(--neon)}
+.cms-h.hl-unterstrich{padding-bottom:.4rem;background:linear-gradient(90deg,var(--neon),transparent) left bottom/60% 2px no-repeat}.cms-h.hl-unterstrich.ta-mitte{background-position:center bottom}.cms-h.hl-unterstrich.ta-rechts{background:linear-gradient(270deg,var(--neon),transparent) right bottom/60% 2px no-repeat}
+.cms-h.hl-label{font:400 .8rem "Share Tech Mono",monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--neon)}.cms-h.hl-gross{font-size:2.2rem;letter-spacing:-.01em}
+.cms-box.bx-schlicht{background:#13161833;border:1px solid var(--line);box-shadow:none;background:transparent}.cms-box.bx-neon{border:1px solid var(--neon);box-shadow:0 0 22px color-mix(in srgb,var(--neon) 22%,transparent)}
+.cms-box.bx-glas{background:linear-gradient(135deg,#ffffff14,#ffffff05);backdrop-filter:blur(8px);border:1px solid #ffffff26}
+.dv-gestrichelt{height:0;background:none;border-top:2px dashed #3a4a42}.dv-punkte{height:6px;background:radial-gradient(circle,var(--neon) 0 2px,transparent 2.5px) center/16px 6px repeat-x}
+.dv-doppelt{height:6px;background:none;border-top:1px solid var(--neon);border-bottom:1px solid var(--neon);opacity:.7}.dv-verlauf{height:6px;border-radius:6px;background:linear-gradient(90deg,#10b981,var(--neon),var(--acid))}
+.btn.bt-schlicht{background:#1b1e21;color:var(--text);border-color:#3a4248;box-shadow:none}.btn.bt-schlicht:hover{border-color:#6a757c;background:#22262a;box-shadow:none}
+.btn.bt-umriss{background:transparent;color:var(--neon)}.btn.bt-glas{background:linear-gradient(135deg,#ffffff1f,#ffffff08);color:var(--text);border-color:#ffffff3d;backdrop-filter:blur(8px)}.btn.bt-glas:hover{border-color:var(--neon)}
+.btn.bt-pfeil{background:transparent;border-color:transparent;color:var(--neon);padding-left:0;padding-right:0;box-shadow:none}.btn.bt-pfeil::after{content:" →";transition:margin .3s}.btn.bt-pfeil:hover::after{margin-left:.4rem}
+.btn.bs-klein{font-size:.8rem;padding:.35rem .8rem}.btn.bs-gross{font-size:1.1rem;padding:.8rem 1.7rem}.btnrow{margin:.4rem 0}
+.cms-quote{position:relative;margin:1.4rem 0;padding:1.2rem 1.4rem 1.2rem 3.4rem;border:1px solid var(--line);border-left:4px solid var(--neon);border-radius:0 16px 16px 0;background:linear-gradient(90deg,color-mix(in srgb,var(--neon) 8%,#101214),#101214);font-style:normal}
+.cms-quote::before{content:"“";position:absolute;left:.7rem;top:-.3rem;font:800 4rem Outfit;color:var(--neon);text-shadow:0 0 18px color-mix(in srgb,var(--neon) 50%,transparent)}.cms-quote p{margin:0;font-size:1.15rem;color:var(--text)}.cms-quote cite{display:block;margin-top:.6rem;color:var(--muted);font-size:.9rem}.cms-quote cite::before{content:"— "}
+.hero3{position:relative;overflow:hidden;margin:1.2rem 0;padding:2.4rem 1.6rem;text-align:center;border-radius:20px;border:1px solid color-mix(in srgb,var(--neon) 50%,transparent);--h1:#0e5c3b;--h2:#101214}
+.hero3.hg-neon{background:radial-gradient(circle at 20% 0,color-mix(in srgb,var(--neon) 35%,transparent),transparent 60%),linear-gradient(160deg,#0e2a20,#101214)}.hero3.hg-smaragd{background:linear-gradient(135deg,#047857,#0b1f19)}.hero3.hg-violett{background:linear-gradient(135deg,#4c1d95,#120a1f);border-color:#c07bff66}.hero3.hg-dunkel{background:linear-gradient(160deg,#22272b,#0c0e0f);border-color:var(--line)}
+.hero3::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#ffffff12 50%,transparent 65%);background-size:250% 100%;animation:foil 6s linear infinite;pointer-events:none}
+.hero3 h2{margin:0;font:800 clamp(1.6rem,5vw,2.4rem) Outfit;color:#fff}.hero3 p{margin:.5rem auto 1rem;max-width:34rem;color:#d5eee0}
+.ltgrid{display:grid;grid-template-columns:repeat(var(--cols,3),1fr);gap:.7rem;margin:1rem 0}@media(max-width:700px){.ltgrid{grid-template-columns:1fr 1fr}}
+.ltile{display:flex;align-items:center;gap:.8rem;padding:.9rem;color:inherit;text-decoration:none;border:1px solid var(--line);border-radius:14px;background:linear-gradient(160deg,#202427,#16191b);transition:all .3s}
+.ltile:hover{border-color:var(--neon);transform:translateY(-3px);box-shadow:0 8px 22px #0008,0 0 18px color-mix(in srgb,var(--neon) 22%,transparent)}.ltile b,.ltile small{display:block}.ltile small{color:var(--muted)}
+.ltlogo{width:2.2rem;height:2.2rem;flex:none;color:var(--neon);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chips2{display:flex;flex-wrap:wrap;gap:.4rem;margin:.8rem 0}.chip2{padding:.2rem .8rem;border:1px solid var(--neon);border-radius:999px;color:var(--neon);font-size:.85rem}
+.chips2.cp-schlicht .chip2{border-color:#3a4248;color:var(--text);background:#1b1e21}.chips2.cp-fuellung .chip2{background:var(--neon);color:#07140d;font-weight:600}
+.dhead .sectitle{font:400 .8rem "Share Tech Mono",monospace;letter-spacing:.16em;color:var(--text)}
+.fan .tile .pt{max-width:calc(100% - 3.2rem)}
+.stack:hover .fan .tile .pt,.stack:focus-within .fan .tile .pt,.stack.open .fan .tile .pt{max-width:100%}

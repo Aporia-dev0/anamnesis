@@ -90,7 +90,7 @@ function renderExtra2(b) {
       a.append(svgEl("skripte", "dlicon"), h("div", "dltxt", h("b", "", b.title || "Datei"), h("small", "", [b.desc, b.ext ? b.ext.toUpperCase() : "", b.size ? mbText(b.size) : ""].filter(Boolean).join(" · "))), h("span", "dlbtn", "Herunterladen"));
       return [a];
     }
-    default: return [];
+    default: return typeof renderExtra3 === "function" ? renderExtra3(b) : [];
   }
 }
 

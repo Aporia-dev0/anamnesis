@@ -4,12 +4,12 @@ const paras = t => String(t || "").split("\n").filter(Boolean).map(x => h("p", "
 function renderBlocks(blocks, slug, base = "#/c/") {
   return (Array.isArray(blocks) ? blocks : []).flatMap(b => {
     switch (b.type) {
-      case "heading": return [h("h2", "cms-h", b.text || "")];
-      case "text": return paras(b.text);
-      case "box": return [h("div", "panel cms-box", h("h3", "", b.title || ""), ...paras(b.text))];
-      case "divider": return [h("hr", "div-line")];
+      case "heading": return [h("h2", "cms-h hl-" + (b.look || "standard") + " ta-" + (b.align || "links"), b.text || "")];
+      case "text": return [h("div", "cms-t sz-" + (b.size || "normal") + " ta-" + (b.align || "links") + (b.lead ? " lead" : ""), ...paras(b.text))];
+      case "box": return [h("div", "panel cms-box bx-" + (b.look || "standard"), h("h3", "", b.title || ""), ...paras(b.text))];
+      case "divider": return [h("hr", "div-line dv-" + (b.look || "linie"))];
       case "spacer": { const s = h("div"); s.style.height = Math.min(Math.max(+b.size || 24, 4), 240) + "px"; return [s]; }
-      case "button": return [link(safeUrl(b.url), b.text || "Link", "btn")];
+      case "button": { const a = link(safeUrl(b.url), b.text || "Link", "btn bt-" + (b.look || "neon") + " bs-" + (b.size || "normal")); return (b.align === "mitte" || b.align === "rechts") ? [h("div", "btnrow ta-" + b.align, a)] : [a]; }
       case "quiz": return [quizPlay(b.slug)];
       case "results": return [quizResults(b.slug)];
       case "qr": return qrBlock(base + slug);

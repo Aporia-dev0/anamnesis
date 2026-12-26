@@ -54,3 +54,8 @@ Object.assign(BLOCK_DEF, {
   } },
   chips: { name: "Chips (Schlagwörter)", f: [], init: () => ({ look: "neon", items: [{ text: "" }] }), ui: b => h("div", "", sel("Stil", [["neon", "Neon-Umriss"], ["schlicht", "Schlicht"], ["fuellung", "Gefüllt"]], b, "look", "neon"), listUI(b.items, [["text", "Text"]], { text: "" }, "+ Chip")) }
 });
+
+Object.assign(BLOCK_DEF.quiz, { ui: b => sel("Design", [["", "Wie im Quiz eingestellt"], ["standard", "Standard"], ["arcade", "Arcade"], ["terminal", "Terminal"], ["karte", "Karte"]], b, "look", "") });
+Object.assign(BLOCK_DEF.results, { name: "Live-Auswertung (getrennt vom Quiz)", ui: b => h("div", "",
+  sel("Design", [["standard", "Standard (Liste und Balken)"], ["podium", "Podium"], ["dashboard", "Dashboard (Kennzahlen, Podium, Ringe)"], ["kompakt", "Kompakt (nur Top 5)"]], b, "look", "standard"),
+  sel("Anzeige", [["beides", "Ranking und Antworten"], ["ranking", "Nur Ranking"], ["antworten", "Nur Antworten"]], b, "show", "beides")) });

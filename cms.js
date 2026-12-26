@@ -10,8 +10,8 @@ function renderBlocks(blocks, slug, base = "#/c/") {
       case "divider": return [h("hr", "div-line dv-" + (b.look || "linie"))];
       case "spacer": { const s = h("div"); s.style.height = Math.min(Math.max(+b.size || 24, 4), 240) + "px"; return [s]; }
       case "button": { const a = link(safeUrl(b.url), b.text || "Link", "btn bt-" + (b.look || "neon") + " bs-" + (b.size || "normal")); return (b.align === "mitte" || b.align === "rechts") ? [h("div", "btnrow ta-" + b.align, a)] : [a]; }
-      case "quiz": return [quizPlay(b.slug)];
-      case "results": return [quizResults(b.slug)];
+      case "quiz": return [quizPlay(b.slug, { look: b.look })];
+      case "results": return [quizResults(b.slug, { look: b.look, show: b.show })];
       case "qr": return qrBlock(base + slug);
       default: return typeof renderExtra === "function" ? renderExtra(b) : [];
     }

@@ -75,7 +75,7 @@ function renderExtra2(b) {
       return sideBox(radarMark(h("div", "vbox small", ytFrame(b)), radarLabel("Video", b.title)), [...(b.title ? [h("h3", "", b.title)] : []), ...paras(b.text)], b.side === "rechts" ? "rechts" : "links");
     }
     case "countdown": return sideBox(makeCountdown(b), paras(b.text), b.pos || "voll");
-    case "flip": return [h("div", "flips", ...(b.items || []).map(x => { const f = h("div", "flip", h("div", "fin", h("div", "ff", h("b", "", x.term || ""), h("small", "", "Fachbegriff")), h("div", "fb", x.def || ""))); f.tabIndex = 0; f.onclick = () => f.classList.toggle("on"); return f; }))];
+    case "flip": return [h("div", "flips", ...(b.items || []).map(x => { const f = h("div", "flip", h("div", "fin", h("div", "ff", h("b", "", x.term || ""), h("small", "", "Fachbegriff")), h("div", "flipback", x.def || ""))); f.tabIndex = 0; f.onclick = () => f.classList.toggle("on"); return f; }))];
     case "checklist": {
       const items = b.items || [], key = "anamnesis_chk_" + hashStr((b.title || "") + items.map(x => x.text).join("|"));
       let st = []; try { st = JSON.parse(localStorage.getItem(key) || "[]"); } catch {}

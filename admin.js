@@ -161,35 +161,6 @@ async function tabQuiz(box) {
     btn("Anlegen", () => { if (!ns.value || !nt.value) return say("Kurzname und Titel angeben."); editQuiz(box, ns.value.trim(), true, nt.value.trim()); }));
 }
 
-async function editQuiz(box, slug, isNew, newTitle, mine) {
-  let title = newTitle || "", Q = [];
-  if (!isNew) {
-    const [{ data: z }, { data: qs, error }] = await Promise.all([db.from("quizzes").select("title").eq("slug", slug).single(),
-      db.from("quiz_questions").select("id, q, options, correct, explanation").eq("quiz_slug", slug).order("position")]);
-    if (error) return say(error.message);
-    title = z.title; Q = qs;
-  } else Q = [{ q: "", options: ["", "", "", ""], correct: 0, explanation: "" }];
-  const list = h("div"), paint = () => list.replaceChildren(...Q.map(card));
-  const card = (q, qi) => {
-    const c = h("div", "bcard", head("Frage " + (qi + 1), Q, qi, paint), field("Frage", input(q.q, v => q.q = v)));
-    q.options.forEach((o, k) => {
-      const r = h("input"); r.type = "radio"; r.name = "c" + qi; r.checked = q.correct === k; r.title = "richtige Antwort"; r.onchange = () => q.correct = k;
-      c.append(h("div", "orow", r, input(o, v => q.options[k] = v), q.options.length > 2 ? btn("✕", () => { q.options.splice(k, 1); q.correct = q.correct === k ? 0 : q.correct > k ? q.correct - 1 : q.correct; paint(); }, "ghost sm") : ""));
-    });
-    c.append(btn("+ Antwort", () => { if (q.options.length < 6) { q.options.push(""); paint(); } }, "ghost sm"), field("Erklärung (nach der Antwort sichtbar)", input(q.explanation, v => q.explanation = v)));
-    return c;
-  };
-  paint();
-  box.replaceChildren(btn("← Zurück", mine ? loadCenter : adminOpen, "ghost"), h("h3", "", mine ? "" : slug), field("Titel", input(title, v => title = v)),
-    list,
-    btn("+ Frage", () => { Q.push({ q: "", options: ["", "", "", ""], correct: 0, explanation: "" }); paint(); }, "ghost"),
-    btn("Speichern", async () => {
-      if (Q.some(x => !x.q.trim() || x.options.some(o => !o.trim()))) return say("Alle Fragen und Antworten müssen ausgefüllt sein.");
-      const { data: ns, error } = await db.rpc(mine ? "save_my_quiz" : "save_quiz", { p_slug: slug, p_title: title, p_questions: Q.map(x => ({ id: x.id || "", q: x.q.trim(), options: x.options.map(o => o.trim()), correct: x.correct, explanation: x.explanation || "" })) });
-      say(error ? error.message : "Quiz gespeichert."); if (!error && isNew) editQuiz(box, (typeof ns === "string" && ns) || slug, false, "", mine);
-    }));
-}
-
 const GROUP_ORDER = [["admin", "Admins"], ["moderator", "Moderatoren"], ["stammgast", "Stammgäste"], ["mitglied", "Mitschüler"], ["neuling", "Neulinge"], ["gesperrt", "Gesperrt"]];
 
 function dlg(title, body, onSave) {

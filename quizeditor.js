@@ -2,7 +2,7 @@
 const KINDS = [["single", "Einfachauswahl"], ["tf", "Wahr oder Falsch"], ["multi", "Mehrfachauswahl"], ["order", "Reihenfolge"], ["match", "Zuordnen"], ["free", "Freitext"], ["number", "Zahl"]];
 const LOOKS = [["standard", "Standard"], ["arcade", "Arcade (bunte Kacheln)"], ["terminal", "Terminal"], ["karte", "Karte"]];
 function blankQ(k) {
-  return { kind: k, q: "", correct: 0, explanation: "",
+  return { kind: k, q: "", correct: 0, explanation: "", extra: {},
     options: k === "tf" ? ["Wahr", "Falsch"] : k === "match" || k === "order" ? ["", ""] : k === "single" || k === "multi" ? ["", "", "", ""] : [],
     key: k === "multi" ? [] : k === "match" ? ["", ""] : k === "free" ? [""] : k === "number" ? { value: "", tol: 0 } : null };
 }
@@ -50,7 +50,7 @@ async function editQuiz(box, slug, isNew, newTitle, mine) {
     Q = qs.map(x => ({ ...x, extra: x.extra || {}, key: x.key ?? blankQ(x.kind).key }));
   } else Q = [blankQ("single")];
   Q.forEach(q => q.extra = q.extra || {});
-  const list = h("div"), paint = () => list.replaceChildren(...Q.map(card));
+  const kindPick = select(KINDS, "single", () => {}), list = h("div"), paint = () => list.replaceChildren(...Q.map(card));
   const card = (q, qi) => {
     const kindSel = select(KINDS, q.kind, v => { const keep = { q: q.q, explanation: q.explanation, extra: q.extra }; Object.keys(q).forEach(x => { if (x !== "id") delete q[x]; }); Object.assign(q, blankQ(v), keep); paint(); });
     const c = h("div", "bcard", head("Frage " + (qi + 1), Q, qi, paint), field("Fragetyp", kindSel), field("Frage", input(q.q, v => q.q = v)), kindEditor(q, paint, staff));
@@ -71,7 +71,7 @@ async function editQuiz(box, slug, isNew, newTitle, mine) {
     check("Fragen mischen", S.shuffleQ, v => S.shuffleQ = v), check("Antworten mischen (bei Einfachauswahl)", S.shuffleA, v => S.shuffleA = v), check("Erklärung nach jeder Frage zeigen", S.explain !== false, v => S.explain = v),
     field("Einleitung (optional)", area(S.intro, v => S.intro = v)), field("Abschlusstext (optional)", area(S.outro, v => S.outro = v)));
   box.replaceChildren(btn("← Zurück", mine ? loadCenter : adminOpen, "ghost"), h("h3", "", mine ? "" : slug), field("Titel", input(title, v => title = v)), settings, list,
-    h("div", "addrow", ...[["+ Frage", "single"]].map(([t, k]) => btn(t, () => { Q.push(blankQ(newKind.value)); paint(); }, "ghost")), (window.newKind = select(KINDS, "single", () => {}))),
+    h("div", "addrow", kindPick, btn("+ Frage hinzufügen", () => { Q.push(blankQ(kindPick.value)); paint(); }, "ghost")),
     btn("Speichern", async () => {
       const bad = Q.findIndex(x => !x.q.trim() || (["single", "multi", "order", "match", "tf"].includes(x.kind) && x.options.some(o => !String(o).trim())) || (x.kind === "match" && x.key.some(r => !String(r).trim())) || (x.kind === "free" && x.key.some(r => !String(r).trim())) || (x.kind === "number" && (x.key.value === "" || x.key.value == null)));
       if (bad >= 0) return say("Bitte Frage " + (bad + 1) + " vollständig ausfüllen.");

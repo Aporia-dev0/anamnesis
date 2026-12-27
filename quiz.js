@@ -147,13 +147,38 @@ function quizResults(slug, opt = {}) {
       ...(list.length > 3 ? [rankList(list.slice(3), 7)] : []));
   };
   const ring = (p, label) => { const r = h("div", "rring", h("b", "", p + "%")); r.style.setProperty("--p", p); return h("div", "rring-wrap", r, h("small", "", label)); };
-  const answers = qsn => h("div", "", ...qsn.map(q => {
-    const quote = q.total ? Math.round((q.right / q.total) * 100) : 0;
-    if (look === "dashboard" || !q.counts) return h("div", "rq", h("h4", "", q.q), h("div", "rquote", ring(quote, q.right + " von " + q.total + " richtig")));
-    const tot = q.counts.reduce((a, b) => a + b, 0) || 1;
-    return h("div", "rq", h("h4", "", q.q), ...q.options.map((o, k) => h("div", "bar-row" + (q.kind === "multi" ? ((q.key || []).includes(k) ? " right" : "") : k === q.correct ? " right" : ""),
-      h("span", "", o), h("div", "bar", Object.assign(h("i"), { style: "width:" + Math.round((q.counts[k] / tot) * 100) + "%" })), h("b", "", String(q.counts[k])))));
-  }));
+  const quoteOf = q => q.total ? Math.round((q.right / q.total) * 100) : 0;
+  const nf = n => String(+Number(n).toFixed(2));
+  const numberLine = q => {
+    const val = +(q.key || {}).value, tol = +(q.key || {}).tol || 0, vs = q.values || [], u = q.unit ? " " + q.unit : "";
+    const head = "Richtig: " + nf(val) + u + (tol ? " (Toleranzbereich " + nf(val - tol) + " bis " + nf(val + tol) + u + ")" : "");
+    if (!vs.length) return h("div", "viz", h("p", "vlabel", head), h("p", "muted", "Noch keine Antworten."));
+    let lo = Math.min(val - tol, ...vs.map(x => x.v)), hi = Math.max(val + tol, ...vs.map(x => x.v));
+    if (hi === lo) { lo -= 1; hi += 1; }
+    const pad = (hi - lo) * 0.12; lo -= pad; hi += pad;
+    const pos = v => ((v - lo) / (hi - lo)) * 100 + "%", line = h("div", "nline", h("div", "axis"));
+    if (tol) { const b = h("div", "band"); b.style.left = pos(val - tol); b.style.width = ((2 * tol) / (hi - lo)) * 100 + "%"; line.append(b); }
+    const mark = h("div", "nmark"); mark.style.left = pos(val); line.append(mark);
+    const lab = (t, v, cls) => { const e = h("div", "nlabel " + cls, t); e.style.left = pos(v); return e; };
+    line.append(lab(nf(val) + u, val, "good"), ...(tol ? [lab(nf(val - tol), val - tol, "edge"), lab(nf(val + tol), val + tol, "edge")] : []));
+    vs.forEach((x, k) => { const d = h("div", "nd " + (x.ok ? "ok" : "bad"), x.n > 1 ? String(x.n) : ""); d.title = nf(x.v) + u + " (" + x.n + "×)"; d.style.left = pos(x.v); d.style.setProperty("--s", 14 + Math.min(x.n, 8) * 3 + "px"); d.style.setProperty("--y", ((k % 3) - 1) * 18 + "px"); line.append(d); });
+    return h("div", "viz", h("p", "vlabel", head), line, h("div", "vchips", ...vs.map(x => h("span", "vchip " + (x.ok ? "ok" : "bad"), nf(x.v) + u, h("small", "", "×" + x.n)))));
+  };
+  const viz = q => {
+    const tot = q.total || 1;
+    if (q.kind === "single" || q.kind === "tf" || q.kind === "multi") {
+      const sum = Math.max(1, q.counts.reduce((a, b) => a + b, 0)), base = q.kind === "multi" ? tot : sum;
+      return h("div", "viz", ...q.options.map((o, k) => { const good = q.kind === "multi" ? (q.key || []).includes(k) : k === q.correct;
+        return h("div", "bar-row" + (good ? " right" : ""), h("span", "", (good ? "✔ " : "") + o), h("div", "bar", Object.assign(h("i"), { style: "width:" + Math.round((q.counts[k] / base) * 100) + "%" })), h("b", "", String(q.counts[k]))); }));
+    }
+    if (q.kind === "order") return h("div", "viz", h("p", "vlabel", "Richtige Reihenfolge"), h("ol", "vorder", ...q.options.map((o, k) => h("li", "", h("span", "", o), h("small", "", Math.round(((q.posRight || [])[k] || 0) / tot * 100) + "% richtig platziert")))));
+    if (q.kind === "match") return h("div", "viz", h("p", "vlabel", "Richtige Zuordnung"), ...q.options.map((o, k) => { const p = Math.round(((q.pairs || [])[k] || 0) / tot * 100);
+      return h("div", "vmatch", h("span", "", o), h("i", "vlink", "→"), h("b", "", (q.key || [])[k] || ""), h("div", "bar", Object.assign(h("i"), { style: "width:" + p + "%" })), h("small", "", p + "%")); }));
+    if (q.kind === "free") return h("div", "viz", h("p", "vlabel", "Richtige Antworten"), h("div", "vchips", ...(q.key || []).map(a => h("span", "vchip ok", a))),
+      h("p", "vlabel", "Gegebene Antworten"), h("div", "vchips", ...((q.answers || []).length ? q.answers.map(a => h("span", "vchip " + (a.ok ? "ok" : "bad"), a.text || "(leer)", h("small", "", "×" + a.n))) : [h("span", "muted", "Noch keine Antworten.")])));
+    return numberLine(q);
+  };
+  const answers = qsn => h("div", "rqs", ...qsn.map(q => h("div", "rq", h("div", "rqhead", h("h4", "", q.q), ring(quoteOf(q), q.right + " von " + q.total + " richtig")), viz(q))));
   const paint = d => {
     const total = d.questions.reduce((a, q) => a + q.total, 0), right = d.questions.reduce((a, q) => a + q.right, 0), quote = total ? Math.round((right / total) * 100) : 0;
     const stat = (t, v) => h("div", "stat", h("b", "", String(v)), h("small", "", t));

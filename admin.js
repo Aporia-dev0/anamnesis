@@ -25,11 +25,11 @@ let aTab = "codes";
 async function adminOpen() {
   await loadSections();
   const tabs = [["codes", "Codes"], ["users", "Nutzer"], ["pages", "Seiten"], ["skripte", "Skripte"], ["quiz", "Quizze"], ["archiv", "Archiv"], ["karten", "Karten"]];
-  if (ME.role === "admin") tabs.push(["bereiche", "Bereiche"], ["shop", "Shop"]);
+  if (ME.role === "admin") tabs.push(["bereiche", "Bereiche"], ["nachrichten", "Nachrichten"], ["shop", "Shop"]);
   document.getElementById("atabs").replaceChildren(...tabs.map(([k, t]) => btn(t, () => { aTab = k; adminOpen(); }, k === aTab ? "on" : "")));
   const box = document.getElementById("acontent");
   box.replaceChildren(h("p", "muted", "Lädt …"));
-  ({ codes: tabCodes, pages: tabPages, skripte: tabSkripte, quiz: tabQuiz, archiv: tabArchiv, karten: tabKarten, shop: tabShop, bereiche: tabBereiche, users: tabUsers })[aTab](box);
+  ({ codes: tabCodes, pages: tabPages, skripte: tabSkripte, quiz: tabQuiz, archiv: tabArchiv, karten: tabKarten, shop: tabShop, nachrichten: tabNachrichten, bereiche: tabBereiche, users: tabUsers })[aTab](box);
 }
 
 async function tabCodes(box) {
@@ -99,6 +99,7 @@ async function tabPages(box) {
       ...(admin || mine.has(p.slug) ? [groupInput(p.stack, stacks, v => setStack(p, v))] : [h("small", "muted", p.stack || "")]),
       ...(admin ? [btn("↑", () => { move(list, i, -1); renumber(list); }, "ghost sm"), btn("↓", () => { move(list, i, 1); renumber(list); }, "ghost sm")] : []),
       ...(admin || mine.has(p.slug) ? [btn("Bearbeiten", () => editPage(box, p.slug), "sm")] : []),
+      ...(admin && p.custom ? [btn("Ins Archiv", () => moveToArchive(p.slug, adminOpen), "ghost sm")] : []),
       link(p.route || "#/c/" + p.slug, "Öffnen", "inl"),
       ...(admin && p.custom ? [btn("Löschen", async () => { if (!confirm("Seite „" + p.title + "“ wirklich löschen?")) return; const { error } = await db.from("site_pages").delete().eq("slug", p.slug); say(error ? error.message : "Gelöscht."); adminOpen(); }, "ghost sm")] : []))))] : [];
   });
@@ -135,6 +136,7 @@ async function editPage(box, slug) {
     field("Gruppe (leer lassen für eine einzelne Kachel)", stackIn),
     check("Veröffentlicht (sonst Entwurf)", pg.published, v => pg.published = v), ...editors,
     ...(pg.custom ? [h("h3", "", "Inhalte"), blocksUI(pg, quizOpts)] : [h("p", "muted", "Das ist eine System-Seite, nur die Kachel ist bearbeitbar.")]),
+    ...(pg.custom && ME.role === "admin" ? [btn("Ins Archiv verschieben", () => moveToArchive(slug, adminOpen), "ghost")] : []),
     btn("Speichern", async () => {
       const stack = stackText.trim() || null;
       if (stack) {
@@ -211,6 +213,7 @@ async function tabUsers(box) {
       if (admin) {
         item("Rolle ändern", () => { let r = p.role; dlg("Rolle von " + p.username, field("Rolle", select(Object.entries(RANK), r, v => r = v)),
           async () => { const { error } = await db.rpc("set_role", { p_user: p.id, p_role: r }); say(error ? error.message : "Rolle geändert."); if (error) return false; tabUsers(box); }); });
+        item("Nachricht senden", () => msgDialog([p]));
         item("Punkte bearbeiten", () => { let x = p.points || 0; dlg("Punkte von " + p.username, field("Punkte", input(x, v => x = v, "number")),
           async () => { const { error } = await db.rpc("admin_set_points", { p_user: p.id, p_points: Math.max(0, Math.round(+x || 0)) }); say(error ? error.message : "Punkte gespeichert."); if (error) return false; tabUsers(box); }); });
         item("Booster-Pack schenken", () => { let k = "basic", q = 1; dlg("Pack für " + p.username, h("div", "", field("Pack", select(Object.entries(PACKNAMES), k, v => k = v)), field("Anzahl (1 bis 20)", input(q, v => q = v, "number"))),

@@ -82,10 +82,11 @@ async function openPackFlow(kind, onDone) {
   };
 }
 
-async function kartenTabs(body, decksView) {
-  if (!isMember()) return body.replaceChildren(decksView);
-  await invLoad();
-  const view = h("div"), tabsEl = h("div", "tabs ctabs"), pts = h("div", "pointsbox", h("span", "coin", "◈"), h("b", "pointsnum", String(INV.points)), h("small", "", "Punkte")), ctx = {};
+async function kartenTabs(body, decksView, data) {
+  const member = isMember();
+  if (member) await invLoad();
+  const view = h("div"), tabsEl = h("div", "tabs ctabs"), ctx = {};
+  const pts = member ? h("div", "pointsbox", h("span", "coin", "◈"), h("b", "pointsnum", String(INV.points)), h("small", "", "Punkte")) : null;
   const packsView = (opt = {}) => {
     const ov = opt.ov || {}, force = opt.force || [], q = k => ov[k] ?? INV.packs[k] ?? 0, kinds = Object.keys(PACKNAMES).filter(k => q(k) > 0 || force.includes(k));
     if (!kinds.length) return h("p", "muted", "Du hast keine Packs. Im Shop kaufst du welche, am Wochenende gibt es ein Gratis-Pack.");
@@ -97,16 +98,16 @@ async function kartenTabs(body, decksView) {
     toast(p.label + " gekauft"); await refreshPoints(); ctx.showTab("shop"); }); b.disabled = INV.points < p.price;
     return h("div", "shopitem", h("div", "packthumb", packEl(p.kind)), h("div", "pmeta", h("b", "", p.label), h("span", "price", "◈ " + p.price)), b); }));
   ctx.showTab = (name, opt) => {
-    const total = Object.values(INV.packs).reduce((a, b) => a + b, 0), pt = tabsEl.querySelector('[data-t="packs"]');
-    if (pt) pt.textContent = "Booster Packs" + (total ? " (" + total + ")" : "");
+    if (window.__learnKey) { document.removeEventListener("keydown", window.__learnKey); window.__learnKey = null; }
+    if (member) { const total = Object.values(INV.packs).reduce((a, b) => a + b, 0), pt = tabsEl.querySelector('[data-t="packs"]'); if (pt) pt.textContent = "Booster Packs" + (total ? " (" + total + ")" : ""); }
     [...tabsEl.children].forEach(b => b.classList.toggle("on", b.dataset.t === name));
-    view.replaceChildren(name === "decks" ? decksView : name === "packs" ? packsView(opt) : shopView());
+    view.replaceChildren(name === "decks" ? decksView : name === "learn" ? learnView(data) : name === "packs" ? packsView(opt) : shopView());
   };
-  [["decks", "Decks"], ["packs", "Booster Packs"], ["shop", "Shop"]].forEach(([k, t]) => { const b = btn(t, () => ctx.showTab(k)); b.dataset.t = k; if (k === "shop") b.id = "shoptab"; tabsEl.append(b); });
-  body.replaceChildren(h("div", "chead", tabsEl, pts), view);
+  [["decks", "Decks"], ["learn", "Lernsitzung"], ...(member ? [["packs", "Booster Packs"], ["shop", "Shop"]] : [])].forEach(([k, t]) => { const b = btn(t, () => ctx.showTab(k)); b.dataset.t = k; if (k === "shop") b.id = "shoptab"; tabsEl.append(b); });
+  body.replaceChildren(h("div", "chead", tabsEl, ...(pts ? [pts] : [])), view);
   ctx.showTab("decks");
-  window.cardsTourStart = () => cardsTour(ctx, true);
-  if ((window.ME.cards_tour ?? 3) < 3) setTimeout(() => cardsTour(ctx, false), 900);
+  window.cardsTourStart = member ? () => cardsTour(ctx, true) : null;
+  if (member && (window.ME.cards_tour ?? 3) < 3) setTimeout(() => cardsTour(ctx, false), 900);
 }
 
 function cardsTour(ctx, replay) {
